@@ -319,7 +319,8 @@ class MainActivity : HelperBaseComponentActivity() {
                     this@MainActivity, profile,
                     onOutput = { line -> LogUtil.d(AppConfig.TAG, "aether-key: $line") },
                     onRegistering = {
-                        withContext(Dispatchers.Main) { toast(R.string.aether_share_registering) }
+                        // A plain callback, not a coroutine: post to the main thread.
+                        runOnUiThread { toast(R.string.aether_share_registering) }
                     },
                 )
             } catch (e: Exception) {
