@@ -225,7 +225,7 @@ object UpdateCheckerManager {
         if (latestVersion.isNullOrBlank() || installedVersion.isNullOrBlank() || installedAbi.isNullOrBlank()) {
             return null
         }
-        val prefix = "arasclient_${latestVersion}_".lowercase()
+        val prefix = "aminvpn_${latestVersion}_".lowercase()
         val suffix = "_from_${installedVersion}.patch".lowercase()
         return release.assets.firstOrNull { asset ->
             val name = asset.name.lowercase()
