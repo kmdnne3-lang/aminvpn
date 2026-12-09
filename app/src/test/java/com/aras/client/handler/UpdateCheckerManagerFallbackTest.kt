@@ -47,9 +47,9 @@ class UpdateCheckerManagerFallbackTest {
         )
         assertEquals(
             listOf(
-                "ArasClient_1.8.90_arm64-v8a.apk",
-                "ArasClient_1.8.90_armeabi-v7a.apk",
-                "ArasClient_1.8.90_universal.apk"
+                "AminVPN_1.8.90_arm64-v8a.apk",
+                "AminVPN_1.8.90_armeabi-v7a.apk",
+                "AminVPN_1.8.90_universal.apk"
             ),
             names
         )
@@ -58,14 +58,14 @@ class UpdateCheckerManagerFallbackTest {
     @Test
     fun x86EmulatorPrefersX86_64() {
         val names = UpdateCheckerManager.fallbackApkNames("1.8.90", listOf("x86_64", "x86"))
-        assertEquals("ArasClient_1.8.90_x86_64.apk", names.first())
-        assertEquals("ArasClient_1.8.90_universal.apk", names.last())
+        assertEquals("AminVPN_1.8.90_x86_64.apk", names.first())
+        assertEquals("AminVPN_1.8.90_universal.apk", names.last())
     }
 
     @Test
     fun unknownAbiFallsBackToUniversal() {
         val names = UpdateCheckerManager.fallbackApkNames("1.8.90", listOf("mips"))
-        assertEquals(listOf("ArasClient_1.8.90_universal.apk"), names)
+        assertEquals(listOf("AminVPN_1.8.90_universal.apk"), names)
     }
 
     @Test

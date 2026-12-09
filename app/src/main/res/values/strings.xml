@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name" translatable="false">ArasClient</string>
+    <string name="app_name" translatable="false">AminVPN</string>
     <string name="app_widget_name">Connect / Disconnect</string>
     <string name="app_tile_name">Aras: Connect / Disconnect</string>
     <string name="app_tile_first_use">Add a profile in the app before using this feature.</string>
@@ -21,8 +21,8 @@
     <string name="toast_permission_denied_notification">Notification permission denied</string>
     <string name="notification_action_more">Tap for more</string>
     <string name="app_quick_connect_tile_name" tools:ignore="MissingTranslation">Aras: Update &amp; Connect</string>
-    <string name="quick_settings_tiles_title" tools:ignore="MissingTranslation">Add the two ArasClient tiles</string>
-    <string name="quick_settings_tiles_message" tools:ignore="MissingTranslation">Open Quick Settings, tap Edit, then add both ArasClient tiles: “Aras: Connect / Disconnect” and “Update &amp; Connect”. Android does not add third-party tiles automatically.</string>
+    <string name="quick_settings_tiles_title" tools:ignore="MissingTranslation">Add the two AminVPN tiles</string>
+    <string name="quick_settings_tiles_message" tools:ignore="MissingTranslation">Open Quick Settings, tap Edit, then add both AminVPN tiles: “Aras: Connect / Disconnect” and “Update &amp; Connect”. Android does not add third-party tiles automatically.</string>
     <string name="action_got_it" tools:ignore="MissingTranslation">Got it</string>
     <string name="quick_connect_tile_running" tools:ignore="MissingTranslation">Updating subscription…</string>
     <string name="quick_connect_progress_stopping" tools:ignore="MissingTranslation">Stopping current connection…</string>
@@ -33,7 +33,7 @@
     <string name="quick_connect_success" tools:ignore="MissingTranslation">Subscription updated and connected</string>
     <string name="quick_connect_failure" tools:ignore="MissingTranslation">Update and connect failed</string>
     <string name="quick_connect_no_server" tools:ignore="MissingTranslation">No reachable server was found</string>
-    <string name="quick_connect_vpn_permission" tools:ignore="MissingTranslation">Allow VPN access in ArasClient first</string>
+    <string name="quick_connect_vpn_permission" tools:ignore="MissingTranslation">Allow VPN access in AminVPN first</string>
     <string name="quick_connect_already_running" tools:ignore="MissingTranslation">An update is already running</string>
     <string name="toast_services_start">Starting service</string>
     <string name="toast_services_stop">Stopping service</string>
@@ -356,7 +356,7 @@
     <string name="menu_sub_check_update">Check new version</string>
     <string name="menu_sub_backup">Backup data</string>
     <string name="menu_sub_logcat">View logs</string>
-    <string name="menu_sub_about">About ArasClient</string>
+    <string name="menu_sub_about">About AminVPN</string>
     <string name="menu_tile_theme">Theme &amp; Personalization</string>
     <string name="menu_sub_theme">Customize app</string>
     <string name="menu_log">Log</string>
@@ -827,7 +827,7 @@
     <string name="update_verifying">Verifying update…</string>
     <string name="update_download_progress">%1$d%% · %2$s / %3$s</string>
     <string name="update_install_permission_title">Allow app installs</string>
-    <string name="update_install_permission_message">To install the update, allow ArasClient to install unknown apps. You will return to this screen automatically once it is enabled.</string>
+    <string name="update_install_permission_message">To install the update, allow AminVPN to install unknown apps. You will return to this screen automatically once it is enabled.</string>
     <string name="update_open_settings">Open settings</string>
     <string name="update_not_now">Not now</string>
     <string name="update_download_failed">Download failed. Please try again.</string>

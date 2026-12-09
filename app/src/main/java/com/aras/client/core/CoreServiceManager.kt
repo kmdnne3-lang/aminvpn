@@ -417,6 +417,24 @@ object CoreServiceManager {
     }
 
     /**
+     * Reloads the core in place for a newly selected or newly saved profile.
+     *
+     * This is the smooth path behind MSG_STATE_RESTART: unlike the network-handover
+     * [reloadCore] caller it may switch to a different profile entirely, so the
+     * config is rebuilt from the current selection and the helper daemons are
+     * re-acquired. The VPN interface stays established the whole time, which is
+     * what keeps a profile switch from showing up as a disconnect on the device.
+     *
+     * @return True when the core is running again on the new profile; false when
+     *         the caller should fall back to a full stop/start (or when the core
+     *         was not running at all).
+     */
+    fun reloadCoreForNewProfile(): Boolean {
+        if (!isRunning()) return false
+        return reloadCore()
+    }
+
+    /**
      * Queries and resets all outbound traffic counters in one core call.
      * Go side format: tag,direction,value;tag,direction,value;
      */
@@ -644,9 +662,22 @@ object CoreServiceManager {
                     val pendingResult = goAsync()
                     CoroutineScope(Dispatchers.Default).launch {
                         try {
-                            serviceControl.stopService()
-                            delay(500L)
-                            LauncherManager.startService(serviceControl.getService())
+                            // Reload the core in place first: the VPN interface, the
+                            // foreground service and the notification all stay up, so
+                            // switching profiles or saving the selected one no longer
+                            // tears the session down. The config is rebuilt from the
+                            // current selection, helper daemons (aether, mieru) are
+                            // re-acquired for the new chain, and only when that reload
+                            // fails does the session fall back to the full stop/start.
+                            if (!reloadCoreForNewProfile()) {
+                                LogUtil.i(
+                                    AppConfig.TAG,
+                                    "StartCore-Manager: In-place reload not possible, doing full restart"
+                                )
+                                serviceControl.stopService()
+                                delay(500L)
+                                LauncherManager.startService(serviceControl.getService())
+                            }
                         } finally {
                             pendingResult.finish()
                         }

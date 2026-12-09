@@ -4,6 +4,16 @@ Notable user-facing changes in each release. The full commit history is
 on GitHub; CI turns the matching section here into the release notes
 when a version is tagged.
 
+## 1.0.0
+
+### New
+- AminVPN, built from ArasClient: rebranded as its own app with its own package id (`com.aminvpn.client`), so it installs beside any other VPN client
+
+### Fixed
+- Adding or editing a config that is not the connected one no longer disconnects the running session
+- Switching profiles is now an in-place core reload: the VPN interface, the foreground service and the notification all stay up, and the tunnel no longer tears down between configs
+- Aether-based profiles (Aether WARP, Psiphon, Tor) always carry every app: the per-app proxy list is ignored while they run, in both VPN and root mode
+
 ## 1.9.1
 
 ### New

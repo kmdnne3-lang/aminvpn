@@ -1,9 +1,13 @@
 
-#   ArasClient
+#   AminVPN
 
 **A modern, fast and feature-rich VPN client for Android.**
 
-[![Release](https://img.shields.io/github/v/release/ArasTey/ArasClient?style=for-the-badge&logo=github&color=0284c7&labelColor=101418)](https://github.com/ArasTey/ArasClient/releases)
+> AminVPN is a build of the open-source ArasClient project (fork of PattNG ← v2rayNG),
+> rebranded and shipped as its own app. All credit for the underlying work belongs
+> to the upstream projects linked below.
+
+[![Release](https://img.shields.io/github/v/release/kmdnne3-lang/aminvpn?style=for-the-badge&logo=github&color=0284c7&labelColor=101418)](https://github.com/kmdnne3-lang/aminvpn/releases)
 [![License](https://img.shields.io/badge/GPL--3.0-licensed?style=for-the-badge&color=38bdf8&labelColor=101418)](LICENSE)
 [![Platform](https://img.shields.io/badge/Android-7.0%2B-3ddc84?style=for-the-badge&logo=android&labelColor=101418)]()
 [![Telegram](https://img.shields.io/badge/Telegram-%40imArasTey-26a5e4?style=for-the-badge&logo=telegram&labelColor=101418)](https://t.me/imArasTey)
@@ -283,18 +287,18 @@ Documentation for working on the codebase itself:
 
 <div align="center">
 
-**→ [Download the latest release](https://github.com/ArasTey/ArasClient/releases) ←**
+**→ [Download the latest release](https://github.com/kmdnne3-lang/aminvpn/releases) ←**
 
 </div>
 
 | Build | Target |
 |---|---|
-| `arm64-v8a.apk` | Most modern Android devices — recommended |
-| `universal.apk` | Universal device build |
+| `AminVPN_arm64-v8a.apk` | Most modern Android devices — recommended |
+| `AminVPN_universal.apk` | Universal device build |
 
 ### Quick start
 
-1. Install ArasClient.
+1. Install AminVPN.
 2. Add or import your configurations/subscriptions.
 3. Run a server test if needed.
 4. Use Smart Connect or select a profile manually.

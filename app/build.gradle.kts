@@ -17,11 +17,11 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.aras.client"
+        applicationId = "com.aminvpn.client"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1901
-        versionName = "1.9.1"
+        versionCode = 100
+        versionName = "1.0.0"
 
         val abiFilterList = (properties["ABI_FILTERS"] as? String)?.split(';')
         splits {
@@ -107,7 +107,7 @@ android {
             .map { it as com.android.build.gradle.internal.api.ApkVariantOutputImpl }
             .forEach { output ->
                 val abi = output.getFilter("ABI") ?: "universal"
-                output.outputFileName = "ArasClient_${variant.versionName}_${abi}.apk"
+                output.outputFileName = "AminVPN_${variant.versionName}_${abi}.apk"
                 output.versionCodeOverride =
                     variant.versionCode + (abiVersionCodes[abi] ?: 0)
             }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">ArasClient</string>
+    <string name="app_name" translatable="false">AminVPN</string>
     <string name="sub_traffic_unlimited">غير محدود</string>
     <string name="app_widget_name">اتصال / قطع</string>
     <string name="app_tile_name">آراس: اتصال / قطع</string>
@@ -26,7 +26,7 @@
     <string name="toast_permission_denied_notification">تعذر الحصول على إذن الإشعارات</string>
     <string name="notification_action_more">انقر للمزيد</string>
     <string name="app_quick_connect_tile_name">آراس: تحديث واتصال</string>
-    <string name="quick_settings_tiles_title">أضف بلاطتي ArasClient</string>
+    <string name="quick_settings_tiles_title">أضف بلاطتي AminVPN</string>
     <string name="quick_settings_tiles_message">افتح الإعدادات السريعة، اضغط تحرير، ثم أضف كلتا البلاطتين: «آراس: اتصال / قطع» و«تحديث واتصال». لا يضيف Android بلاطات التطبيقات الخارجية تلقائيًا.</string>
     <string name="action_got_it">فهمت</string>
     <string name="title_ping_selected_subscription">اختبار كامل الاشتراك</string>
@@ -419,7 +419,7 @@
     <string name="menu_sub_check_update">إصدار جديد</string>
     <string name="menu_sub_backup">نسخ احتياطي</string>
     <string name="menu_sub_logcat">عرض السجلات</string>
-    <string name="menu_sub_about">حول ArasClient</string>
+    <string name="menu_sub_about">حول AminVPN</string>
 
     <string name="import_subscription_success">تم استيراد الاشتراك بنجاح</string>
     <string name="import_subscription_failure">فشل استيراد الاشتراك</string>
@@ -450,7 +450,7 @@
     <string name="update_verifying">جارٍ التحقق من التحديث…</string>
     <string name="update_download_progress">%1$d%% · %2$s / %3$s</string>
     <string name="update_install_permission_title">السماح بتثبيت التطبيقات</string>
-    <string name="update_install_permission_message">لتثبيت التحديث، اسمح لـ ArasClient بتثبيت التطبيقات غير المعروفة. ستعود إلى هذه الشاشة تلقائيًا بعد تفعيل الخيار.</string>
+    <string name="update_install_permission_message">لتثبيت التحديث، اسمح لـ AminVPN بتثبيت التطبيقات غير المعروفة. ستعود إلى هذه الشاشة تلقائيًا بعد تفعيل الخيار.</string>
     <string name="update_open_settings">فتح الإعدادات</string>
     <string name="update_not_now">ليس الآن</string>
     <string name="update_download_failed">فشل تنزيل التحديث. يرجى المحاولة مجددًا.</string>

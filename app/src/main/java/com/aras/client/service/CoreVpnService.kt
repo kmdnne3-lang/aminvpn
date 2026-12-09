@@ -373,6 +373,14 @@ class CoreVpnService : VpnService(), ServiceControl {
     private fun configurePerAppProxy(builder: Builder) {
         val selfPackageName = BuildConfig.APPLICATION_ID
 
+        // Aether-based profiles (Aether WARP, Psiphon, Tor) always carry the whole
+        // device: the per-app list is ignored and every app is routed through the
+        // tunnel, only the app's own process is excluded as usual.
+        if (SettingsManager.isSelectedProfileAetherBased()) {
+            builder.addDisallowedApplication(selfPackageName)
+            return
+        }
+
         // If per-app proxy is not enabled, disallow the VPN service's own package and return
         if (MmkvManager.decodeSettingsBool(AppConfig.PREF_PER_APP_PROXY) == false) {
             builder.addDisallowedApplication(selfPackageName)

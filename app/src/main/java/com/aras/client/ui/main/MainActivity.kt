@@ -101,10 +101,14 @@ class MainActivity : HelperBaseComponentActivity() {
             val restartService = data.getBooleanExtra(
                 ProfileEditorResult.EXTRA_RESTART_SERVICE, false
             )
-            val selectedProfileSaved = action == ProfileEditorResult.ACTION_SAVED &&
+            // Only a change to the profile the session is actually built on needs a
+            // restart. Saving, editing or adding any other profile must leave the
+            // running connection untouched — a full session teardown for an unrelated
+            // profile made every "Add config" a disconnect.
+            val affectedProfileIsSelected = action == ProfileEditorResult.ACTION_SAVED &&
                 data.getStringExtra(ProfileEditorResult.EXTRA_GUID) == mainViewModel.uiState.value.selectedGuid
             mainViewModel.onAction(MainAction.RefreshGroups)
-            if (restartService || selectedProfileSaved) LauncherManager.restartService(this)
+            if (restartService && affectedProfileIsSelected) LauncherManager.restartService(this)
         }
 
     private val settingsActivityLauncher =

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">ArasClient</string>
+    <string name="app_name" translatable="false">AminVPN</string>
     <string name="app_widget_name">اتصال / قطع</string>
     <string name="app_tile_name">آراس: اتصال / قطع</string>
     <string name="app_tile_first_use">برای اولین استفاده از این قابلیت، لطفاً ابتدا از داخل برنامه یک سرور اضافه کنید</string>
@@ -463,7 +463,7 @@
     <string name="update_verifying">در حال بررسی به‌روزرسانی…</string>
     <string name="update_download_progress">%1$d%% · %2$s / %3$s</string>
     <string name="update_install_permission_title">اجازهٔ نصب برنامه‌ها</string>
-    <string name="update_install_permission_message">برای نصب به‌روزرسانی، به ArasClient اجازه دهید برنامه‌های ناشناس را نصب کند. پس از فعال شدن، به‌طور خودکار به این صفحه بازمی‌گردید.</string>
+    <string name="update_install_permission_message">برای نصب به‌روزرسانی، به AminVPN اجازه دهید برنامه‌های ناشناس را نصب کند. پس از فعال شدن، به‌طور خودکار به این صفحه بازمی‌گردید.</string>
     <string name="update_open_settings">باز کردن تنظیمات</string>
     <string name="update_not_now">اکنون نه</string>
     <string name="update_download_failed">دانلود ناموفق بود. لطفاً دوباره تلاش کنید.</string>
@@ -624,7 +624,7 @@
     <string name="quick_connect_success">اشتراک به‌روز شد و متصل شد</string>
     <string name="quick_connect_failure">به‌روزرسانی و اتصال ناموفق بود</string>
     <string name="quick_connect_no_server">هیچ سرور در دسترسی یافت نشد</string>
-    <string name="quick_connect_vpn_permission">ابتدا اجازه دسترسی VPN را به ArasClient بدهید</string>
+    <string name="quick_connect_vpn_permission">ابتدا اجازه دسترسی VPN را به AminVPN بدهید</string>
     <string name="quick_connect_already_running">یک به‌روزرسانی از قبل در حال اجراست</string>
     <string name="protected_config_hidden">کانفیگ محافظت‌شده</string>
     <string name="acc_auto_scroll">پیمایش خودکار به بهترین سرور (کلید)</string>
@@ -825,7 +825,7 @@
     <string name="menu_sub_check_update">بررسی نسخه جدید</string>
     <string name="menu_sub_backup">پشتیبان‌گیری</string>
     <string name="menu_sub_logcat">مشاهده گزارش‌ها</string>
-    <string name="menu_sub_about">درباره ArasClient</string>
+    <string name="menu_sub_about">درباره AminVPN</string>
     <string name="menu_tile_theme">تم و شخصی‌سازی</string>
     <string name="menu_sub_theme">شخصی‌سازی برنامه</string>
     <string name="menu_log">گزارش</string>

@@ -17,18 +17,18 @@ class UpdateCheckerManagerPatchTest {
         tagName = "v1.8.76",
         body = "",
         assets = listOf(
-            asset("ArasClient_1.8.76_arm64-v8a.apk"),
-            asset("ArasClient_1.8.76_x86_64.apk"),
-            asset("ArasClient_1.8.76_arm64-v8a_from_1.8.75.patch"),
-            asset("ArasClient_1.8.76_x86_64_from_1.8.75.patch"),
-            asset("ArasClient_1.8.76_arm64-v8a_from_1.8.71.patch")
+            asset("AminVPN_1.8.76_arm64-v8a.apk"),
+            asset("AminVPN_1.8.76_x86_64.apk"),
+            asset("AminVPN_1.8.76_arm64-v8a_from_1.8.75.patch"),
+            asset("AminVPN_1.8.76_x86_64_from_1.8.75.patch"),
+            asset("AminVPN_1.8.76_arm64-v8a_from_1.8.71.patch")
         )
     )
 
     @Test
     fun picksPatchForInstalledAbiAndVersion() {
         val patch = UpdateCheckerManager.pickPatchAsset(release, "1.8.76", "1.8.75", "arm64-v8a")
-        assertEquals("ArasClient_1.8.76_arm64-v8a_from_1.8.75.patch", patch?.name)
+        assertEquals("AminVPN_1.8.76_arm64-v8a_from_1.8.75.patch", patch?.name)
     }
 
     @Test

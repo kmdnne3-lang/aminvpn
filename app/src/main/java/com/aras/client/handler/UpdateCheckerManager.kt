@@ -134,7 +134,7 @@ object UpdateCheckerManager {
     }
 
     /**
-     * Asset names follow `ArasClient_<version>_<abi>.apk`, ordered by the device's
+     * Asset names follow `AminVPN_<version>_<abi>.apk`, ordered by the device's
      * ABI preference with the universal APK last.
      */
     internal fun fallbackApkNames(
@@ -143,8 +143,8 @@ object UpdateCheckerManager {
     ): List<String> {
         val known = setOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
         val abis = supportedAbis.map { it.lowercase() }.filter { it in known }
-        return abis.map { "ArasClient_${version}_$it.apk" } +
-            "ArasClient_${version}_universal.apk"
+        return abis.map { "AminVPN_${version}_$it.apk" } +
+            "AminVPN_${version}_universal.apk"
     }
 
     private fun fetchText(url: String, timeout: Int = 5000): String? {
@@ -213,7 +213,7 @@ object UpdateCheckerManager {
     }
 
     /**
-     * Patch assets are named `ArasClient_<newVersion>_<abi>_from_<installedVersion>.patch`,
+     * Patch assets are named `AminVPN_<newVersion>_<abi>_from_<installedVersion>.patch`,
      * so the ABI and starting version have to match the installed app exactly.
      */
     internal fun pickPatchAsset(

@@ -442,6 +442,22 @@ object SettingsManager {
     }
 
     /**
+     * Whether the currently selected profile runs on the Aether core (an Aether
+     * WARP tunnel, or a Psiphon / Tor carrier-only profile, which is served by the
+     * same aether daemon).
+     *
+     * Aether tunnels exist to carry the whole device: per-app filtering silently
+     * breaking them (some carriers drop or misroute traffic for apps the core never
+     * dialed for) is far worse than the per-app list being ignored, so callers use
+     * this to route every app through the tunnel while one of these profiles runs.
+     */
+    fun isSelectedProfileAetherBased(): Boolean {
+        val guid = MmkvManager.getSelectServer() ?: return false
+        val config = decodeServerConfig(guid) ?: return false
+        return config.configType == EConfigType.AETHER || config.configType.isCarrierOnly
+    }
+
+    /**
      *  Check if process routing can be used.
      */
     fun canUseProcessRouting(): Boolean {

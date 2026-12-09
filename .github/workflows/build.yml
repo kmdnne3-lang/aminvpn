@@ -1,4 +1,4 @@
-# ArasClient — full build and release pipeline.
+# AminVPN — full build and release pipeline.
 #
 # Everything happens here, on GitHub-hosted runners: the toolchain is installed
 # from pinned upstream artifacts, the xray core is compiled from the pinned
@@ -10,7 +10,7 @@
 # locally built binaries. The native libraries under app/libs are committed
 # inputs and are audited (job `native-libs-audit`) instead of rebuilt, because
 # their patched sources live in other repositories — see that job's header.
-name: ArasClient CI/CD
+name: AminVPN CI/CD
 
 on:
   workflow_dispatch:
@@ -54,7 +54,7 @@ concurrency:
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/v') }}
 
 env:
-  APP_PACKAGE: com.aras.client
+  APP_PACKAGE: com.aminvpn.client
   # --- pinned build inputs ------------------------------------------------------------------
   # Bump these in the same commit as the core, so one run of one release always
   # builds from one set of sources. `preflight` fails in seconds, with a message,
@@ -892,7 +892,7 @@ jobs:
           fail=0
 
           for abi in $abis universal; do
-            apk="$apk_dir/ArasClient_${VERSION_NAME}_${abi}.apk"
+            apk="$apk_dir/AminVPN_${VERSION_NAME}_${abi}.apk"
             if [ ! -f "$apk" ]; then
               echo "::error::missing release APK: $apk"
               fail=1
@@ -941,7 +941,7 @@ jobs:
 
           echo "### Contents" >> "$GITHUB_STEP_SUMMARY"
           for abi in $abis universal; do
-            apk="$out/ArasClient_${VERSION_NAME}_${abi}.apk"
+            apk="$out/AminVPN_${VERSION_NAME}_${abi}.apk"
             if [ "$abi" = "universal" ]; then
               inside="$abis"
             else
@@ -983,7 +983,7 @@ jobs:
           : > "$out/SHA256SUMS.txt"
           echo "### Manifest" >> "$GITHUB_STEP_SUMMARY"
           for abi in $abis universal; do
-            apk="$out/ArasClient_${VERSION_NAME}_${abi}.apk"
+            apk="$out/AminVPN_${VERSION_NAME}_${abi}.apk"
             badging=$("$aapt" dump badging "$apk" 2>/dev/null || true)
             package=$(printf '%s' "$badging" | sed -nE "s/^package: name='([^']*)'.*/\1/p" | head -1)
             version=$(printf '%s' "$badging" | sed -nE "s/.*[[:space:]]versionName='([^']*)'.*/\1/p" | head -1)
@@ -1122,18 +1122,18 @@ jobs:
           python3 -m pip install --quiet bsdiff4
           prev_version="${PREV_TAG#v}"
           for abi in arm64-v8a armeabi-v7a x86_64 x86 universal; do
-            new="$RELEASE_DIR/ArasClient_${VERSION_NAME}_${abi}.apk"
+            new="$RELEASE_DIR/AminVPN_${VERSION_NAME}_${abi}.apk"
             if [ ! -f "$new" ]; then
               echo "::warning::no $abi APK in this run, skipping its patch"
               continue
             fi
             rm -rf /tmp/old
-            if ! gh release download "$PREV_TAG" -p "ArasClient_${prev_version}_${abi}.apk" -D /tmp/old > /dev/null 2>&1; then
-              echo "::warning::$PREV_TAG has no ArasClient_${prev_version}_${abi}.apk, skipping its patch"
+            if ! gh release download "$PREV_TAG" -p "AminVPN_${prev_version}_${abi}.apk" -D /tmp/old > /dev/null 2>&1; then
+              echo "::warning::$PREV_TAG has no AminVPN_${prev_version}_${abi}.apk, skipping its patch"
               continue
             fi
-            out="$RELEASE_DIR/ArasClient_${VERSION_NAME}_${abi}_from_${prev_version}.patch"
-            python3 tools/make_delta_patch.py "/tmp/old/ArasClient_${prev_version}_${abi}.apk" "$new" "$out"
+            out="$RELEASE_DIR/AminVPN_${VERSION_NAME}_${abi}_from_${prev_version}.patch"
+            python3 tools/make_delta_patch.py "/tmp/old/AminVPN_${prev_version}_${abi}.apk" "$new" "$out"
             printf '%s  %s\n' "$(sha256sum "$out" | awk '{print $1}')" "$(basename "$out")" >> "$RELEASE_DIR/SHA256SUMS.txt"
           done
 
@@ -1170,7 +1170,7 @@ jobs:
               }' CHANGELOG.md)
           fi
           {
-            echo "# ArasClient $VERSION_NAME"
+            echo "# AminVPN $VERSION_NAME"
             echo
             echo "These APKs were compiled and signed by this workflow run, from the"
             echo "pinned sources — not copied off a developer machine. Take the file"
@@ -1202,7 +1202,7 @@ jobs:
             echo
             echo "1. Download the APK for your architecture (\`arm64-v8a\` fits most modern phones)."
             echo "2. Allow installs from unknown sources for the app you downloaded with."
-            echo "3. Install. An existing ArasClient is upgraded in place: the signing key has not changed."
+            echo "3. Install. An existing AminVPN is upgraded in place: the signing key has not changed."
             echo
             echo "The in-app updater downloads these same files, so a release without"
             echo "its assets leaves people on the old version until they are attached."
@@ -1233,7 +1233,7 @@ jobs:
         if: env.DRY_RUN != 'true'
         run: |
           set -euo pipefail
-          flags=(--target "${{ github.sha }}" --title "ArasClient $VERSION_NAME" --notes-file release-notes.md)
+          flags=(--target "${{ github.sha }}" --title "AminVPN $VERSION_NAME" --notes-file release-notes.md)
           if [ "$PRERELEASE" = "true" ]; then
             flags+=(--prerelease)
           fi
