@@ -34,6 +34,7 @@ import com.aras.client.extension.toastSuccess
 import com.aras.client.handler.AngConfigManager
 import com.aras.client.handler.ArasExportImportManager
 import com.aras.client.handler.MmkvManager
+import com.aras.client.core.aether.AetherV2rayExporter
 import com.aras.client.handler.SettingsChangeManager
 import com.aras.client.handler.SettingsManager
 import com.aras.client.ui.AboutActivity
@@ -255,6 +256,7 @@ class MainActivity : HelperBaseComponentActivity() {
                     is MainAction.ShareFullContent -> shareFullContentAsync(action.guid)
                     is MainAction.ShareTxtFile -> shareAsTxtFile(action.guid)
                     is MainAction.ShareArascFile -> shareAsArascFile(action.guid)
+                    is MainAction.ShareV2rayWireguard -> shareV2rayWireguard(action.guid)
                     MainAction.ExportGroupTxt -> shareTextFile(
                         mainViewModel.exportGroupText(), "aras_subscription.txt"
                     )
@@ -295,6 +297,45 @@ class MainActivity : HelperBaseComponentActivity() {
 
     private fun shareToClipboard(guid: String): Boolean =
         AngConfigManager.share2Clipboard(this, guid) == 0
+
+    /**
+     * Copies the profile's WARP key as a wireguard:// link v2rayN and v2rayNG import.
+     *
+     * Aether tunnels itself are the core's own and no other client speaks them, but
+     * the registration under the tunnel is Cloudflare's: a plain WireGuard client
+     * dials it directly. When the app holds no key yet, a one-shot core registers one
+     * beside whatever is running — the session's tunnel and every other profile stay
+     * untouched, and keys already exported keep working at Cloudflare.
+     */
+    private fun shareV2rayWireguard(guid: String) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val profile = MmkvManager.decodeServerConfig(guid)
+            if (profile == null || profile.configType != EConfigType.AETHER) {
+                withContext(Dispatchers.Main) { toastError(R.string.toast_failure) }
+                return@launch
+            }
+            val uri = try {
+                AetherV2rayExporter.buildWireguardUriOrRegister(
+                    this@MainActivity, profile,
+                    onOutput = { line -> LogUtil.d(AppConfig.TAG, "aether-key: $line") },
+                    onRegistering = {
+                        withContext(Dispatchers.Main) { toast(R.string.aether_share_registering) }
+                    },
+                )
+            } catch (e: Exception) {
+                LogUtil.e(AppConfig.TAG, "Failed to build the v2ray WireGuard link", e)
+                null
+            }
+            withContext(Dispatchers.Main) {
+                if (uri.isNullOrEmpty()) {
+                    toastError(R.string.aether_share_no_key)
+                } else {
+                    Utils.setClipboard(this@MainActivity, uri)
+                    toastSuccess(R.string.aether_share_copied)
+                }
+            }
+        }
+    }
 
     private fun shareAsTxtFile(guid: String) {
         lifecycleScope.launch(Dispatchers.IO) {

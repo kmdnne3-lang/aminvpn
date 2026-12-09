@@ -90,6 +90,10 @@ internal enum class ServerMenuAction(
 ) {
     ShareQRCode(R.string.share_method_qrcode, isShareAction = true, supportsComplexProfiles = false),
     ShareClipboard(R.string.share_method_clipboard, isShareAction = true, supportsComplexProfiles = false),
+    // Aether only: the WARP key the core holds, as a wireguard:// link v2rayN and
+    // v2rayNG import. The other protocols either have their own links already or
+    // keep no WARP registration to export.
+    ShareV2ray(R.string.share_method_v2ray, isShareAction = true, supportsComplexProfiles = false),
     ShareFullContent(R.string.share_method_full_content, isShareAction = true, supportsComplexProfiles = true),
     ShareTxtFile(R.string.share_method_txtfile, isShareAction = true, supportsComplexProfiles = false),
     ShareArasc(R.string.share_method_arasc, isShareAction = true, supportsComplexProfiles = false),
@@ -102,6 +106,7 @@ internal fun serverMenuActions(
     includeManagementActions: Boolean,
     isProtected: Boolean = false,
     editable: Boolean = true,
+    isAether: Boolean = false,
 ): List<ServerMenuAction> = ServerMenuAction.entries.filter { action ->
     // Protected configs: only test/delete are allowed — no share, no edit,
     // no full-content view. Enforced here so every entry point is covered.
@@ -109,6 +114,9 @@ internal fun serverMenuActions(
     // Import-only protocols have no editor; offering one would open a screen that
     // saves the profile back as a different protocol.
     if (!editable && action == ServerMenuAction.Edit) return@filter false
+    // The v2ray export reads the WARP key an Aether tunnel holds; a carrier-only
+    // profile (Psiphon or Tor alone) keeps none, so it gets no row of its own.
+    if (action == ServerMenuAction.ShareV2ray && !isAether) return@filter false
     (includeManagementActions || action.isShareAction) && (!isComplexProfile || action.supportsComplexProfiles)
 }
 
@@ -200,6 +208,7 @@ private fun MainMoreMenuAction.iconRes(): Int = when (this) {
 private fun ServerMenuAction.iconRes(): Int = when (this) {
     ServerMenuAction.ShareQRCode -> R.drawable.ic_qu_scan_24dp
     ServerMenuAction.ShareClipboard -> R.drawable.ic_copy
+    ServerMenuAction.ShareV2ray -> R.drawable.ic_link_24dp
     ServerMenuAction.ShareFullContent -> R.drawable.ic_description_24dp
     ServerMenuAction.ShareTxtFile -> R.drawable.ic_save_24dp
     ServerMenuAction.ShareArasc -> R.drawable.ic_file_24dp
@@ -227,6 +236,7 @@ fun ShareMethodDialog(
         includeManagementActions = more,
         isProtected = com.aras.client.handler.ArasExportImportManager.isProtected(guid),
         editable = profile.configType.hasEditor,
+        isAether = profile.configType == EConfigType.AETHER,
     )
     val palette = LocalGlassPalette.current
     val isTv = LocalTvMode.current || rememberIsTelevision()
@@ -261,6 +271,7 @@ fun ShareMethodDialog(
                         when (action) {
                             ServerMenuAction.ShareQRCode -> onAction(MainAction.ShareQRCode(guid))
                             ServerMenuAction.ShareClipboard -> onAction(MainAction.ShareClipboard(guid))
+                            ServerMenuAction.ShareV2ray -> onAction(MainAction.ShareV2rayWireguard(guid))
                             ServerMenuAction.ShareFullContent -> onAction(MainAction.ShareFullContent(guid))
                             ServerMenuAction.ShareTxtFile -> onAction(MainAction.ShareTxtFile(guid))
                             ServerMenuAction.ShareArasc -> onAction(MainAction.ShareArascFile(guid))

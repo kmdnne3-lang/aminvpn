@@ -4,6 +4,13 @@ Notable user-facing changes in each release. The full commit history is
 on GitHub; CI turns the matching section here into the release notes
 when a version is tagged.
 
+## 1.0.1
+
+### New
+- Aether profiles can now be shared for v2ray: the profile menu gains "Share for v2ray (WireGuard)", which copies a standard `wireguard://` link that v2rayN, v2rayNG, Hiddify and NekoBox import with "add from clipboard". The link carries the WARP registration the core holds — private key, peer key, reserved bytes, tunnel addresses, and the endpoint the core last reached, with MTU 1280
+- If the app holds no WARP key yet, the first share registers one in the background; the running session and every other profile are untouched, and keys already exported keep working at Cloudflare
+- The export is limited to what a plain WireGuard client can carry: WARP alone, without the MASQUE transport or a Psiphon/Tor hop. Those two remain AminVPN-only
+
 ## 1.0.0
 
 ### New

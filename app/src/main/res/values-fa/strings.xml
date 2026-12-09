@@ -782,6 +782,10 @@
     <!-- .arasc export and import -->
     <string name="menu_item_import_config_arasc">وارد کردن فایل .arasc</string>
     <string name="share_method_arasc">اشتراک‌گذاری به‌صورت فایل .arasc</string>
+    <string name="share_method_v2ray">اشتراک‌گذاری برای v2ray (وایرگارد)</string>
+    <string name="aether_share_copied">لینک وایرگارد v2ray کپی شد — در v2rayN یا v2rayNG بچسبانید</string>
+    <string name="aether_share_no_key">هنوز کلید WARP برای خروجی گرفتن نیست. یک بار با این کانفیگ وصل شوید و دوباره امتحان کنید.</string>
+    <string name="aether_share_registering">در حال ثبت کلید WARP… تا دو دقیقه طول می‌کشد</string>
     <string name="title_export">خروجی</string>
     <string name="export_type_normal">عادی</string>
     <string name="export_type_protected">محافظت‌شده</string>

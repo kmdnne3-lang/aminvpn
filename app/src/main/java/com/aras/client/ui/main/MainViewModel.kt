@@ -449,6 +449,7 @@ class MainViewModel(
             is MainAction.SingleTestServer -> testSingleServer(action.guid)
             is MainAction.ShareTxtFile -> Unit // handled by the Activity
             is MainAction.ShareArascFile -> Unit // handled by the Activity
+            is MainAction.ShareV2rayWireguard -> Unit // handled by the Activity
             is MainAction.ExportGroupTxt -> Unit // handled by the Activity
             MainAction.ExportAll -> exportAllAsync()
             is MainAction.SelectGroup -> subscriptionIdChanged(action.groupId)
@@ -478,7 +479,10 @@ class MainViewModel(
             MainAction.LocateSelectedServer,
             is MainAction.EditServer,
             is MainAction.ShareClipboard,
-            is MainAction.ShareFullContent -> {
+            is MainAction.ShareFullContent,
+            is MainAction.ShareTxtFile,
+            is MainAction.ShareArascFile,
+            is MainAction.ShareV2rayWireguard -> {
                 // Handled by Activity via its onAction lambda
             }
         }

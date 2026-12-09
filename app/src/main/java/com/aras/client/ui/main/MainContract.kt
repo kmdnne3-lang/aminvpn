@@ -156,6 +156,8 @@ sealed interface MainAction {
     data class ShareFullContent(val guid: String) : MainAction
     data class ShareTxtFile(val guid: String) : MainAction
     data class ShareArascFile(val guid: String) : MainAction
+    // Aether only: the WARP registration as a wireguard:// link v2rayN and v2rayNG take.
+    data class ShareV2rayWireguard(val guid: String) : MainAction
     data object ExportGroupTxt : MainAction
     data object DismissQRCodeDialog : MainAction
 
