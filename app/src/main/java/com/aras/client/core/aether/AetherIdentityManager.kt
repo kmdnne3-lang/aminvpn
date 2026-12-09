@@ -74,13 +74,18 @@ object AetherIdentityManager {
         if (!file.isFile) return null
         return runCatching {
             val values = HashMap<String, String>()
+            var inBlock = false
             file.forEachLine { line ->
-                // Only a top-level key is this device's identity. The files nest
-                // blocks, and a key of the same name inside one belongs to something
-                // else - so the line is judged before it is trimmed, not after.
-                if (line.isBlank() || line.startsWith("[") || line.first().isWhitespace()) {
+                // Only a top-level key is this device's identity. TOML has no way
+                // back to the root table, so once a [block] header is seen the scan
+                // stops: a key of the same name inside a block belongs to something
+                // else and must never overwrite the device's own.
+                if (line.isBlank()) return@forEachLine
+                if (line.startsWith("[")) {
+                    inBlock = true
                     return@forEachLine
                 }
+                if (inBlock || line.first().isWhitespace()) return@forEachLine
                 val match = identityField.find(line) ?: return@forEachLine
                 values[match.groupValues[1]] = match.groupValues[2]
             }

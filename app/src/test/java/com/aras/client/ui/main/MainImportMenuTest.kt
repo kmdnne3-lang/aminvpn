@@ -19,8 +19,18 @@ class MainImportMenuTest {
 
     @Test
     fun regularMoreMenuContainsEveryActionInDisplayOrder() {
+        // An Aether profile shows the whole menu: ShareV2ray is the one action only
+        // an Aether profile gets, so it is part of the display order too.
         assertEquals(
             ServerMenuAction.entries,
+            serverMenuActions(isComplexProfile = false, includeManagementActions = true, isAether = true),
+        )
+    }
+
+    @Test
+    fun regularMoreMenuForNonAetherOmitsTheV2rayExport() {
+        assertEquals(
+            ServerMenuAction.entries.filter { it != ServerMenuAction.ShareV2ray },
             serverMenuActions(isComplexProfile = false, includeManagementActions = true),
         )
     }

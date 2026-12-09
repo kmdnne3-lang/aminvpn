@@ -61,13 +61,18 @@ object AetherV2rayExporter {
         if (!file.isFile) return null
         return runCatching {
             val values = HashMap<String, String>()
+            // TOML has no way back to the root table: once a [block] header is seen,
+            // every key after it belongs to that block, so the scan stops there. Only
+            // a top-level key is this device's own — a key of the same name inside a
+            // block must never overwrite it.
+            var inBlock = false
             file.forEachLine { line ->
-                // Only a top-level key is this device's own; a key of the same name
-                // inside a [block] belongs to something else, so the line is judged
-                // before it is trimmed — the way [AetherIdentityManager.read] does it.
-                if (line.isBlank() || line.startsWith("[") || line.first().isWhitespace()) {
+                if (line.isBlank()) return@forEachLine
+                if (line.startsWith("[")) {
+                    inBlock = true
                     return@forEachLine
                 }
+                if (inBlock || line.first().isWhitespace()) return@forEachLine
                 val match = fieldRegex.find(line) ?: return@forEachLine
                 values[match.groupValues[1]] = match.groupValues[2]
             }
