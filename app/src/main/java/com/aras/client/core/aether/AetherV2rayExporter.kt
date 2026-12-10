@@ -122,21 +122,103 @@ object AetherV2rayExporter {
     }
 
     /**
+     * The full Xray-core JSON, the shape v2rayN itself writes for a WireGuard
+     * server: a `wireguard` outbound carrying this device's own key, its tunnel
+     * addresses, the reserved bytes of the client id, MTU 1280 and the endpoint —
+     * the very same IP settings the Aether tunnel runs with. SOCKS and HTTP
+     * inbounds on the ports v2rayN and v2rayNG default to, a freedom outbound for
+     * direct traffic, and the private range routed around the tunnel.
+     */
+    internal fun xrayConfigOf(credentials: Credentials, endpoint: AetherEndpoint): String {
+        val address = listOf(credentials.ipv4, credentials.ipv6)
+            .filter { it.isNotBlank() }
+            .joinToString(", ") { "\"$it\"" }
+        val reserved = credentials.reserved.joinToString(",")
+        // The peer endpoint is the same host:port the WireGuard link dials.
+        val endpointText = endpoint.toString()
+        return """{
+  "log": {"loglevel": "warning"},
+  "dns": {"servers": ["1.1.1.1", "1.0.0.1"]},
+  "inbounds": [
+    {"tag": "socks", "port": 10808, "listen": "127.0.0.1", "protocol": "socks",
+     "settings": {"auth": "noauth", "udp": true}, "sniffing": {"enabled": true, "destOverride": ["http", "tls"]}},
+    {"tag": "http", "port": 10809, "listen": "127.0.0.1", "protocol": "http",
+     "settings": {"allowTransparent": false}}
+  ],
+  "outbounds": [
+    {"tag": "proxy", "protocol": "wireguard",
+     "settings": {
+       "secretKey": "${credentials.privateKey}",
+       "address": [$address],
+       "peers": [{"publicKey": "${credentials.peerPublicKey}", "endpoint": "$endpointText"}],
+       "reserved": [$reserved],
+       "mtu": $EXPORT_MTU
+    }},
+    {"tag": "direct", "protocol": "freedom"},
+    {"tag": "block", "protocol": "blackhole", "settings": {"response": {"type": "http"}}}
+  ],
+  "routing": {
+    "domainStrategy": "AsIs",
+    "rules": [{"type": "field", "outboundTag": "block", "ip": ["geoip:private"]}]
+  }
+}"""
+    }
+
+    /**
+     * The official WireGuard `conf`: an [Interface] with this device's key and
+     * tunnel addresses, a [Peer] dialing the endpoint. This is what the WireGuard
+     * app takes from a file or a QR code.
+     */
+    internal fun wireguardConfOf(credentials: Credentials, endpoint: AetherEndpoint): String {
+        val address = listOf(credentials.ipv4, credentials.ipv6)
+            .filter { it.isNotBlank() }
+            .joinToString(", ")
+        return "[Interface]\n" +
+            "PrivateKey = ${credentials.privateKey}\n" +
+            "Address = $address\n" +
+            "DNS = 1.1.1.1, 1.0.0.1\n" +
+            "MTU = $EXPORT_MTU\n" +
+            "\n" +
+            "[Peer]\n" +
+            "PublicKey = ${credentials.peerPublicKey}\n" +
+            "AllowedIPs = 0.0.0.0/0, ::/0\n" +
+            "Endpoint = $endpoint\n" +
+            "PersistentKeepalive = 25\n"
+    }
+
+    /**
      * The link for [profile], or null when the app holds no WARP key for it yet —
      * the core registers one the first time the profile connects.
      */
-    fun buildWireguardUri(context: Context, profile: ProfileItem): String? {
+    fun buildWireguardUri(context: Context, profile: ProfileItem): String? =
+        exportOf(context, profile) { c, e, p -> uriOf(c, e, p.remarks) }
+
+    /** The full Xray JSON for [profile], or null when no WARP key is held yet. */
+    fun buildXrayConfig(context: Context, profile: ProfileItem): String? =
+        exportOf(context, profile) { c, e, _ -> xrayConfigOf(c, e) }
+
+    /** The official WireGuard conf for [profile], or null when no WARP key is held yet. */
+    fun buildWireguardConf(context: Context, profile: ProfileItem): String? =
+        exportOf(context, profile) { c, e, _ -> wireguardConfOf(c, e) }
+
+    /** [build] over the profile's WARP registration, or null when none is held. */
+    private inline fun exportOf(
+        context: Context,
+        profile: ProfileItem,
+        build: (Credentials, AetherEndpoint, ProfileItem) -> String,
+    ): String? {
         if (profile.configType.isCarrierOnly) {
             // Psiphon and Tor alone keep no WARP registration to export.
             return null
         }
         val protocol = AetherProtocol.fromString(profile.aetherProtocol)
         val credentials = readCredentials(context, protocol) ?: return null
-        return uriOf(credentials, endpointOf(credentials, profile), profile.remarks)
+        return build(credentials, endpointOf(credentials, profile), profile)
     }
 
     /**
-     * The link for [profile], registering a first WARP key when the app has none.
+     * The export [build] makes for [profile], registering a first WARP key when
+     * the app has none.
      *
      * A one-shot core registers beside the running one — a port of its own, and the
      * session's tunnel is never touched — so calling this while connected only adds
@@ -145,17 +227,48 @@ object AetherV2rayExporter {
      *
      * Registration can take up to two minutes; [onRegistering] says when it begins.
      */
+    private inline fun buildOrRegister(
+        context: Context,
+        profile: ProfileItem,
+        onOutput: (String) -> Unit,
+        onRegistering: () -> Unit = {},
+        build: (Context, ProfileItem) -> String?,
+    ): String? {
+        build(context, profile)?.let { return it }
+        if (profile.configType.isCarrierOnly) return null
+        LogUtil.i(AppConfig.TAG, "AetherV2ray: no WARP key yet; registering one")
+        onRegistering()
+        AetherIdentityManager.renew(context, profile, onOutput)
+        return build(context, profile)
+    }
+
+    /** The `wireguard://` link, registering a first key when none is held. */
     fun buildWireguardUriOrRegister(
         context: Context,
         profile: ProfileItem,
         onOutput: (String) -> Unit,
         onRegistering: () -> Unit = {},
-    ): String? {
-        buildWireguardUri(context, profile)?.let { return it }
-        if (profile.configType.isCarrierOnly) return null
-        LogUtil.i(AppConfig.TAG, "AetherV2ray: no WARP key yet; registering one")
-        onRegistering()
-        AetherIdentityManager.renew(context, profile, onOutput)
-        return buildWireguardUri(context, profile)
+    ): String? = buildOrRegister(context, profile, onOutput, onRegistering) { c, p ->
+        buildWireguardUri(c, p)
+    }
+
+    /** The full Xray JSON, registering a first key when none is held. */
+    fun buildXrayConfigOrRegister(
+        context: Context,
+        profile: ProfileItem,
+        onOutput: (String) -> Unit,
+        onRegistering: () -> Unit = {},
+    ): String? = buildOrRegister(context, profile, onOutput, onRegistering) { c, p ->
+        buildXrayConfig(c, p)
+    }
+
+    /** The official WireGuard conf, registering a first key when none is held. */
+    fun buildWireguardConfOrRegister(
+        context: Context,
+        profile: ProfileItem,
+        onOutput: (String) -> Unit,
+        onRegistering: () -> Unit = {},
+    ): String? = buildOrRegister(context, profile, onOutput, onRegistering) { c, p ->
+        buildWireguardConf(c, p)
     }
 }

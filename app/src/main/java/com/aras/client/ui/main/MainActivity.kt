@@ -1,5 +1,6 @@
 package com.aras.client.ui.main
 
+import android.content.Context
 import android.content.Intent
 import android.net.VpnService
 import android.os.Build
@@ -257,6 +258,7 @@ class MainActivity : HelperBaseComponentActivity() {
                     is MainAction.ShareTxtFile -> shareAsTxtFile(action.guid)
                     is MainAction.ShareArascFile -> shareAsArascFile(action.guid)
                     is MainAction.ShareV2rayWireguard -> shareV2rayWireguard(action.guid)
+                    is MainAction.ShareWireguardConf -> shareWireguardConf(action.guid)
                     MainAction.ExportGroupTxt -> shareTextFile(
                         mainViewModel.exportGroupText(), "aras_subscription.txt"
                     )
@@ -299,44 +301,83 @@ class MainActivity : HelperBaseComponentActivity() {
         AngConfigManager.share2Clipboard(this, guid) == 0
 
     /**
-     * Copies the profile's WARP key as a wireguard:// link v2rayN and v2rayNG import.
+     * Exports the WARP registration an Aether profile holds, in the shape [build]
+     * writes it, as [fileName] via the share sheet and onto the clipboard.
      *
-     * Aether tunnels itself are the core's own and no other client speaks them, but
+     * Aether tunnels themselves are the core's own and no other client speaks them, but
      * the registration under the tunnel is Cloudflare's: a plain WireGuard client
      * dials it directly. When the app holds no key yet, a one-shot core registers one
      * beside whatever is running — the session's tunnel and every other profile stay
      * untouched, and keys already exported keep working at Cloudflare.
      */
-    private fun shareV2rayWireguard(guid: String) {
+    private fun exportAetherWarp(
+        guid: String,
+        fileName: (remarks: String) -> String,
+        titleRes: Int,
+        copiedRes: Int,
+        build: (context: Context, profile: ProfileItem, onRegistering: () -> Unit) -> String?,
+    ) {
         lifecycleScope.launch(Dispatchers.IO) {
             val profile = MmkvManager.decodeServerConfig(guid)
             if (profile == null || profile.configType != EConfigType.AETHER) {
                 withContext(Dispatchers.Main) { toastError(R.string.toast_failure) }
                 return@launch
             }
-            val uri = try {
-                AetherV2rayExporter.buildWireguardUriOrRegister(
+            val text = try {
+                build(
                     this@MainActivity, profile,
-                    onOutput = { line -> LogUtil.d(AppConfig.TAG, "aether-key: $line") },
-                    onRegistering = {
+                    {
                         // A plain callback, not a coroutine: post to the main thread.
                         runOnUiThread { toast(R.string.aether_share_registering) }
                     },
                 )
             } catch (e: Exception) {
-                LogUtil.e(AppConfig.TAG, "Failed to build the v2ray WireGuard link", e)
+                LogUtil.e(AppConfig.TAG, "Failed to build the Aether export", e)
                 null
             }
             withContext(Dispatchers.Main) {
-                if (uri.isNullOrEmpty()) {
+                if (text.isNullOrEmpty()) {
                     toastError(R.string.aether_share_no_key)
                 } else {
-                    Utils.setClipboard(this@MainActivity, uri)
-                    toastSuccess(R.string.aether_share_copied)
+                    Utils.setClipboard(this@MainActivity, text)
+                    toastSuccess(copiedRes)
+                    shareTextFile(text, fileName(profile.remarks), titleRes)
                 }
             }
         }
     }
+
+    /** The full Xray JSON config: the same IP settings the Aether tunnel runs with. */
+    private fun shareV2rayWireguard(guid: String) = exportAetherWarp(
+        guid,
+        fileName = { remarks -> "AminVPN_v2ray_${safeExportName(remarks)}.json" },
+        titleRes = R.string.share_method_v2ray,
+        copiedRes = R.string.aether_share_v2ray_copied,
+    ) { context, profile, onRegistering ->
+        AetherV2rayExporter.buildXrayConfigOrRegister(
+            context, profile,
+            onOutput = { line -> LogUtil.d(AppConfig.TAG, "aether-key: $line") },
+            onRegistering = onRegistering,
+        )
+    }
+
+    /** The official WireGuard conf file the WireGuard app imports. */
+    private fun shareWireguardConf(guid: String) = exportAetherWarp(
+        guid,
+        fileName = { remarks -> "AminVPN_wireguard_${safeExportName(remarks)}.conf" },
+        titleRes = R.string.share_method_wireguard,
+        copiedRes = R.string.aether_share_wireguard_copied,
+    ) { context, profile, onRegistering ->
+        AetherV2rayExporter.buildWireguardConfOrRegister(
+            context, profile,
+            onOutput = { line -> LogUtil.d(AppConfig.TAG, "aether-key: $line") },
+            onRegistering = onRegistering,
+        )
+    }
+
+    /** A remarks string made safe for a file name. */
+    private fun safeExportName(remarks: String): String =
+        remarks.replace(Regex("[^A-Za-z0-9._-]+"), "_").take(40)
 
     private fun shareAsTxtFile(guid: String) {
         lifecycleScope.launch(Dispatchers.IO) {
@@ -377,7 +418,7 @@ class MainActivity : HelperBaseComponentActivity() {
         }
     }
 
-    private fun shareTextFile(text: String, fileName: String) {
+    private fun shareTextFile(text: String, fileName: String, titleRes: Int = R.string.share_method_txtfile) {
         lifecycleScope.launch(Dispatchers.IO) {
             if (text.isBlank()) {
                 withContext(Dispatchers.Main) { toastError(R.string.toast_failure) }
@@ -397,7 +438,7 @@ class MainActivity : HelperBaseComponentActivity() {
                 }
                 withContext(Dispatchers.Main) {
                     startActivity(
-                        Intent.createChooser(intent, getString(R.string.share_method_txtfile))
+                        Intent.createChooser(intent, getString(titleRes))
                     )
                 }
             } catch (e: Exception) {

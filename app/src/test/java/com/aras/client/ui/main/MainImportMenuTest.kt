@@ -28,9 +28,9 @@ class MainImportMenuTest {
     }
 
     @Test
-    fun regularMoreMenuForNonAetherOmitsTheV2rayExport() {
+    fun regularMoreMenuForNonAetherOmitsBothAetherExports() {
         assertEquals(
-            ServerMenuAction.entries.filter { it != ServerMenuAction.ShareV2ray },
+            ServerMenuAction.entries.filter { it !in setOf(ServerMenuAction.ShareV2ray, ServerMenuAction.ShareWireguard) },
             serverMenuActions(isComplexProfile = false, includeManagementActions = true),
         )
     }

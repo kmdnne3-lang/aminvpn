@@ -90,16 +90,22 @@ internal enum class ServerMenuAction(
 ) {
     ShareQRCode(R.string.share_method_qrcode, isShareAction = true, supportsComplexProfiles = false),
     ShareClipboard(R.string.share_method_clipboard, isShareAction = true, supportsComplexProfiles = false),
-    // Aether only: the WARP key the core holds, as a wireguard:// link v2rayN and
-    // v2rayNG import. The other protocols either have their own links already or
-    // keep no WARP registration to export.
+    // Aether only: the WARP key the core holds, exported for v2ray clients as a
+    // full Xray JSON config. The other protocols either have their own links
+    // already or keep no WARP registration to export.
     ShareV2ray(R.string.share_method_v2ray, isShareAction = true, supportsComplexProfiles = false),
+    // Aether only: the same WARP registration as an official WireGuard .conf file
+    // the WireGuard app imports from.
+    ShareWireguard(R.string.share_method_wireguard, isShareAction = true, supportsComplexProfiles = false),
     ShareFullContent(R.string.share_method_full_content, isShareAction = true, supportsComplexProfiles = true),
     ShareTxtFile(R.string.share_method_txtfile, isShareAction = true, supportsComplexProfiles = false),
     ShareArasc(R.string.share_method_arasc, isShareAction = true, supportsComplexProfiles = false),
     Edit(R.string.action_edit, isShareAction = false, supportsComplexProfiles = true),
     Delete(R.string.action_delete, isShareAction = false, supportsComplexProfiles = true),
 }
+
+/** The exports only an Aether profile can offer: both read the WARP key the tunnel holds. */
+private val AETHER_ONLY_EXPORTS = setOf(ServerMenuAction.ShareV2ray, ServerMenuAction.ShareWireguard)
 
 internal fun serverMenuActions(
     isComplexProfile: Boolean,
@@ -114,9 +120,10 @@ internal fun serverMenuActions(
     // Import-only protocols have no editor; offering one would open a screen that
     // saves the profile back as a different protocol.
     if (!editable && action == ServerMenuAction.Edit) return@filter false
-    // The v2ray export reads the WARP key an Aether tunnel holds; a carrier-only
-    // profile (Psiphon or Tor alone) keeps none, so it gets no row of its own.
-    if (action == ServerMenuAction.ShareV2ray && !isAether) return@filter false
+    // The v2ray and WireGuard exports read the WARP key an Aether tunnel holds;
+    // a carrier-only profile (Psiphon or Tor alone) keeps none, so it gets no row
+    // of its own.
+    if (action in AETHER_ONLY_EXPORTS && !isAether) return@filter false
     (includeManagementActions || action.isShareAction) && (!isComplexProfile || action.supportsComplexProfiles)
 }
 
@@ -209,6 +216,7 @@ private fun ServerMenuAction.iconRes(): Int = when (this) {
     ServerMenuAction.ShareQRCode -> R.drawable.ic_qu_scan_24dp
     ServerMenuAction.ShareClipboard -> R.drawable.ic_copy
     ServerMenuAction.ShareV2ray -> R.drawable.ic_link_24dp
+    ServerMenuAction.ShareWireguard -> R.drawable.ic_share_24dp
     ServerMenuAction.ShareFullContent -> R.drawable.ic_description_24dp
     ServerMenuAction.ShareTxtFile -> R.drawable.ic_save_24dp
     ServerMenuAction.ShareArasc -> R.drawable.ic_file_24dp
@@ -272,6 +280,7 @@ fun ShareMethodDialog(
                             ServerMenuAction.ShareQRCode -> onAction(MainAction.ShareQRCode(guid))
                             ServerMenuAction.ShareClipboard -> onAction(MainAction.ShareClipboard(guid))
                             ServerMenuAction.ShareV2ray -> onAction(MainAction.ShareV2rayWireguard(guid))
+                            ServerMenuAction.ShareWireguard -> onAction(MainAction.ShareWireguardConf(guid))
                             ServerMenuAction.ShareFullContent -> onAction(MainAction.ShareFullContent(guid))
                             ServerMenuAction.ShareTxtFile -> onAction(MainAction.ShareTxtFile(guid))
                             ServerMenuAction.ShareArasc -> onAction(MainAction.ShareArascFile(guid))

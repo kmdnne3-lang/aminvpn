@@ -450,6 +450,7 @@ class MainViewModel(
             is MainAction.ShareTxtFile -> Unit // handled by the Activity
             is MainAction.ShareArascFile -> Unit // handled by the Activity
             is MainAction.ShareV2rayWireguard -> Unit // handled by the Activity
+            is MainAction.ShareWireguardConf -> Unit // handled by the Activity
             is MainAction.ExportGroupTxt -> Unit // handled by the Activity
             MainAction.ExportAll -> exportAllAsync()
             is MainAction.SelectGroup -> subscriptionIdChanged(action.groupId)
@@ -482,7 +483,8 @@ class MainViewModel(
             is MainAction.ShareFullContent,
             is MainAction.ShareTxtFile,
             is MainAction.ShareArascFile,
-            is MainAction.ShareV2rayWireguard -> {
+            is MainAction.ShareV2rayWireguard,
+            is MainAction.ShareWireguardConf -> {
                 // Handled by Activity via its onAction lambda
             }
         }

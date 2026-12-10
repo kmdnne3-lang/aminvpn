@@ -4,6 +4,12 @@ Notable user-facing changes in each release. The full commit history is
 on GitHub; CI turns the matching section here into the release notes
 when a version is tagged.
 
+## 1.0.2
+
+### New
+- The share menu on an Aether profile now has two separate exports: "Share for v2ray (Xray config)" writes the full Xray-core JSON config — the wireguard outbound carries the very same IP settings the Aether tunnel runs with (private key, tunnel addresses, reserved bytes, endpoint, MTU 1280), with the SOCKS/HTTP inbounds v2rayN and v2rayNG dial by default — and "Share as WireGuard (.conf file)" writes the official two-block WireGuard conf the WireGuard app imports. Both land on the clipboard and in the share sheet as a ready-to-send file
+- Both exports register a first WARP key when none is held, without touching the running session
+
 ## 1.0.1
 
 ### New

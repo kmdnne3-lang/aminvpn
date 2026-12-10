@@ -378,8 +378,10 @@
     <string name="summary_pref_show_smart_connect">Show the smart connect shortcut next to the main connect button</string>
 
     <string name="share_method_arasc">Share as .arasc file</string>
-    <string name="share_method_v2ray">Share for v2ray (WireGuard)</string>
-    <string name="aether_share_copied">v2ray WireGuard link copied — paste it into v2rayN or v2rayNG</string>
+    <string name="share_method_v2ray">Share for v2ray (Xray config)</string>
+    <string name="share_method_wireguard">Share as WireGuard (.conf file)</string>
+    <string name="aether_share_v2ray_copied">v2ray config copied and ready to share — import it in v2rayN or v2rayNG</string>
+    <string name="aether_share_wireguard_copied">WireGuard conf copied and ready to share — import it in the WireGuard app</string>
     <string name="aether_share_no_key">No WARP key to export yet. Connect to this profile once, then share again.</string>
     <string name="aether_share_registering">Registering a WARP key… this can take up to two minutes</string>
     <string name="export_summary_normal">Export configs</string>

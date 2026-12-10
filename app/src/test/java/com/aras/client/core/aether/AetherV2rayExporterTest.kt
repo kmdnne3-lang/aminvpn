@@ -152,4 +152,78 @@ class AetherV2rayExporterTest {
             AetherV2rayExporter.identityFileFor(AetherProtocol.MIM),
         )
     }
+
+    @Test
+    fun `the xray config carries the same ip settings the tunnel runs with`() {
+        val creds = AetherV2rayExporter.Credentials(
+            privateKey, peerKey, listOf(79, 102, 105),
+            "172.16.0.2/32", "2606:4700:110:8b36::/128",
+            "188.114.99.151:2408",
+        )
+        val endpoint = AetherV2rayExporter.endpointOf(
+            creds, ProfileItem.create(com.aras.client.enums.EConfigType.AETHER)
+        )
+        val json = AetherV2rayExporter.xrayConfigOf(creds, endpoint)
+
+        // The exact document, byte for byte: the outbound is the WARP registration
+        // itself — same key, same addresses, same reserved bytes, same endpoint, same
+        // MTU — and the inbounds are the ones v2rayN and v2rayNG dial by default.
+        assertEquals(
+            "{\n" +
+                "  \"log\": {\"loglevel\": \"warning\"},\n" +
+                "  \"dns\": {\"servers\": [\"1.1.1.1\", \"1.0.0.1\"]},\n" +
+                "  \"inbounds\": [\n" +
+                "    {\"tag\": \"socks\", \"port\": 10808, \"listen\": \"127.0.0.1\", \"protocol\": \"socks\",\n" +
+                "     \"settings\": {\"auth\": \"noauth\", \"udp\": true}, \"sniffing\": {\"enabled\": true, \"destOverride\": [\"http\", \"tls\"]}},\n" +
+                "    {\"tag\": \"http\", \"port\": 10809, \"listen\": \"127.0.0.1\", \"protocol\": \"http\",\n" +
+                "     \"settings\": {\"allowTransparent\": false}}\n" +
+                "  ],\n" +
+                "  \"outbounds\": [\n" +
+                "    {\"tag\": \"proxy\", \"protocol\": \"wireguard\",\n" +
+                "     \"settings\": {\n" +
+                "       \"secretKey\": \"$privateKey\",\n" +
+                "       \"address\": [\"172.16.0.2/32\", \"2606:4700:110:8b36::/128\"],\n" +
+                "       \"peers\": [{\"publicKey\": \"$peerKey\", \"endpoint\": \"188.114.99.151:2408\"}],\n" +
+                "       \"reserved\": [79,102,105],\n" +
+                "       \"mtu\": 1280\n" +
+                "    }},\n" +
+                "    {\"tag\": \"direct\", \"protocol\": \"freedom\"},\n" +
+                "    {\"tag\": \"block\", \"protocol\": \"blackhole\", \"settings\": {\"response\": {\"type\": \"http\"}}}\n" +
+                "  ],\n" +
+                "  \"routing\": {\n" +
+                "    \"domainStrategy\": \"AsIs\",\n" +
+                "    \"rules\": [{\"type\": \"field\", \"outboundTag\": \"block\", \"ip\": [\"geoip:private\"]}]\n" +
+                "  }\n" +
+                "}",
+            json,
+        )
+    }
+
+    @Test
+    fun `the wireguard conf is the official two-block file`() {
+        val creds = AetherV2rayExporter.Credentials(
+            privateKey, peerKey, listOf(79, 102, 105),
+            "172.16.0.2/32", "2606:4700:110:8b36::/128",
+            "188.114.99.151:2408",
+        )
+        val endpoint = AetherV2rayExporter.endpointOf(
+            creds, ProfileItem.create(com.aras.client.enums.EConfigType.AETHER)
+        )
+        val conf = AetherV2rayExporter.wireguardConfOf(creds, endpoint)
+
+        assertEquals(
+            "[Interface]\n" +
+                "PrivateKey = $privateKey\n" +
+                "Address = 172.16.0.2/32, 2606:4700:110:8b36::/128\n" +
+                "DNS = 1.1.1.1, 1.0.0.1\n" +
+                "MTU = 1280\n" +
+                "\n" +
+                "[Peer]\n" +
+                "PublicKey = $peerKey\n" +
+                "AllowedIPs = 0.0.0.0/0, ::/0\n" +
+                "Endpoint = 188.114.99.151:2408\n" +
+                "PersistentKeepalive = 25\n",
+            conf,
+        )
+    }
 }
