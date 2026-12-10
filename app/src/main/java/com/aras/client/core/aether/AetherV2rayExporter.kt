@@ -230,8 +230,8 @@ object AetherV2rayExporter {
     private inline fun buildOrRegister(
         context: Context,
         profile: ProfileItem,
-        onOutput: (String) -> Unit,
-        onRegistering: () -> Unit = {},
+        noinline onOutput: (String) -> Unit,
+        noinline onRegistering: () -> Unit = {},
         build: (Context, ProfileItem) -> String?,
     ): String? {
         build(context, profile)?.let { return it }
