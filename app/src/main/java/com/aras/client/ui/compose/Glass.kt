@@ -308,15 +308,15 @@ fun GlassBackground(modifier: Modifier = Modifier) {
                 if (palette.isDark) {
                     drawRect(
                         Brush.verticalGradient(
-                            0f to Color(0xFF101619),
-                            0.5f to Color(0xFF090D10),
-                            1f to Color(0xFF050708)
+                            0f to Color(0xFF161224),
+                            0.5f to Color(0xFF0E0B18),
+                            1f to Color(0xFF090614)
                         )
                     )
                     // Cool daylight falling in from the top-left corner.
                     drawRect(
                         Brush.radialGradient(
-                            listOf(Color(0x33BFE6F5), Color(0x0FBFE6F5), Color.Transparent),
+                            listOf(Color(0x33B49CFF), Color(0x0FB49CFF), Color.Transparent),
                             center = Offset(size.width * 0.08f, -size.height * 0.05f),
                             radius = size.width * 1.0f
                         )
@@ -325,7 +325,7 @@ fun GlassBackground(modifier: Modifier = Modifier) {
                     // from reading as a flat black fill.
                     drawRect(
                         Brush.radialGradient(
-                            listOf(Color(0x14CFE9F5), Color.Transparent),
+                            listOf(Color(0x14D9C7FF), Color.Transparent),
                             center = Offset(size.width * 0.78f, size.height * 0.3f),
                             radius = size.width * 0.9f
                         )
@@ -340,7 +340,7 @@ fun GlassBackground(modifier: Modifier = Modifier) {
                     // Warm floor bounce in the opposite corner.
                     drawRect(
                         Brush.radialGradient(
-                            listOf(Color(0x33B07A3E), Color(0x0FB07A3E), Color.Transparent),
+                            listOf(Color(0x33C04BC8), Color(0x0FC04BC8), Color.Transparent),
                             center = Offset(-size.width * 0.08f, size.height * 0.97f),
                             radius = size.width * 0.92f
                         )
@@ -356,9 +356,9 @@ fun GlassBackground(modifier: Modifier = Modifier) {
                 } else {
                     drawRect(
                         Brush.verticalGradient(
-                            0f to Color(0xFFFEFAF4),
-                            0.45f to Color(0xFFFAF2E4),
-                            1f to Color(0xFFF2E6D0)
+                            0f to Color(0xFFFCFAFE),
+                            0.45f to Color(0xFFF6F1FC),
+                            1f to Color(0xFFECE6F8)
                         )
                     )
                     // Daylight through a window: a soft diagonal band of white
@@ -373,7 +373,7 @@ fun GlassBackground(modifier: Modifier = Modifier) {
                     // A whisper of cool sky in the top-right corner.
                     drawRect(
                         Brush.radialGradient(
-                            listOf(Color(0x3DC2DCE9), Color(0x14C2DCE9), Color.Transparent),
+                            listOf(Color(0x3DB79CF2), Color(0x14B79CF2), Color.Transparent),
                             center = Offset(size.width * 0.98f, -size.height * 0.06f),
                             radius = size.width * 0.85f
                         )
@@ -388,14 +388,14 @@ fun GlassBackground(modifier: Modifier = Modifier) {
                     // Warm lamp glow rising from the lower-left corner.
                     drawRect(
                         Brush.radialGradient(
-                            listOf(Color(0x47F2C98C), Color(0x17F2C98C), Color.Transparent),
+                            listOf(Color(0x47D9A6F0), Color(0x17D9A6F0), Color.Transparent),
                             center = Offset(-size.width * 0.1f, size.height * 0.98f),
                             radius = size.width * 0.95f
                         )
                     )
                     drawRect(
                         Brush.radialGradient(
-                            listOf(Color.Transparent, Color(0x146B5233)),
+                            listOf(Color.Transparent, Color(0x146B5590)),
                             center = Offset(size.width * 0.5f, size.height * 0.62f),
                             radius = size.width * 1.5f
                         )

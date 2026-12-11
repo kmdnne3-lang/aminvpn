@@ -96,20 +96,31 @@ fun NeonConnectButton(
             .scale(popScale)
             .clip(slabShape)
             .background(if (active) activeFill else idleFill)
-            .border(
-                width = if (active) 2.dp else 1.5.dp,
-                brush = if (active) {
-                    Brush.linearGradient(
-                        listOf(
-                            activeColor,
-                            activeColor.copy(alpha = if (palette.isDark) 0.30f else 0.40f),
-                            activeColor,
-                        )
+            // The active edge is a gradient stroke; the idle edge must stay a
+            // plain color stroke. Compose's gradient shaders REJECT a colors
+            // list shorter than two when stops are omitted — a single-color
+            // linear gradient throws IllegalArgumentException at first draw,
+            // which used to crash the app the moment the main screen painted.
+            .then(
+                if (active) {
+                    Modifier.border(
+                        width = 2.dp,
+                        brush = Brush.linearGradient(
+                            listOf(
+                                activeColor,
+                                activeColor.copy(alpha = if (palette.isDark) 0.30f else 0.40f),
+                                activeColor,
+                            )
+                        ),
+                        shape = slabShape,
                     )
                 } else {
-                    Brush.linearGradient(listOf(MaterialTheme.colorScheme.outlineVariant))
-                },
-                shape = slabShape,
+                    Modifier.border(
+                        width = 1.5.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        shape = slabShape,
+                    )
+                }
             )
             // Inside the background, not on the caller's modifier: an outer ring
             // would be covered by the opaque fill and never visible.

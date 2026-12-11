@@ -4,6 +4,11 @@ Notable user-facing changes in each release. The full commit history is
 on GitHub; CI turns the matching section here into the release notes
 when a version is tagged.
 
+## 1.0.5
+
+### Fixed
+- The app no longer crashes on launch: the 1.0.4 redesign drew the connect button's idle edge with a one-color linear gradient, and Compose's gradient shaders throw `IllegalArgumentException` when the color list has fewer than two entries and no stops — it fired on the very first frame the main screen painted, so the app closed the moment it opened. The idle edge is now a plain color stroke; the active states keep their gradient
+
 ## 1.0.4
 
 ### Changed
