@@ -1,6 +1,7 @@
 package com.aras.client.ui.main
 
 import android.content.Intent
+import androidx.compose.foundation.background
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -39,6 +42,7 @@ import com.aras.client.dto.entities.ProfileItem
 import com.aras.client.R
 import com.aras.client.handler.MmkvManager
 import com.aras.client.ui.compose.LocalAppSnackbar
+import com.aras.client.ui.compose.LocalDarkTheme
 import com.aras.client.ui.compose.LocalTvMode
 import com.aras.client.ui.compose.QRCodeDialog
 import com.aras.client.ui.compose.ToastType
@@ -202,7 +206,29 @@ fun MainScreen(
         onNavigate = onNavigate,
     )
 
+    // The aurora backdrop: the ink base the whole identity sits on, with a
+    // violet glow pooling at the top and a magenta one at the bottom. The
+    // glows tint themselves from the active scheme, so the Material You
+    // dynamic themes keep their own hues while the fixed Aurora themes get
+    // the full violet-to-magenta wash.
+    val darkTheme = LocalDarkTheme.current
+    val baseInk = MaterialTheme.colorScheme.background
+    val aurora = Brush.verticalGradient(
+        0f to MaterialTheme.colorScheme.primary.copy(alpha = if (darkTheme) 0.20f else 0.12f),
+        0.34f to Color.Transparent,
+        0.70f to Color.Transparent,
+        1f to MaterialTheme.colorScheme.tertiary.copy(alpha = if (darkTheme) 0.14f else 0.08f),
+    )
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(baseInk)
+            .background(aurora)
+    ) {
     Scaffold(
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onBackground,
             contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
             topBar = {
                 MainTopBar(
@@ -264,7 +290,6 @@ fun MainScreen(
             },
             floatingActionButton = {},
         ) { innerPadding ->
-            val layoutDirection = LocalLayoutDirection.current
 
             if (groups.isNotEmpty()) {
                 Column(
@@ -360,4 +385,5 @@ fun MainScreen(
                 }
             }
         }
+    }
 }

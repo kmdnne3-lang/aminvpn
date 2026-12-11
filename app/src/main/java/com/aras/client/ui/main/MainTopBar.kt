@@ -1,5 +1,6 @@
 package com.aras.client.ui.main
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -36,7 +37,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import com.aras.client.ui.compose.LocalTvMode
 import com.aras.client.ui.compose.tvFocusRing
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
@@ -214,21 +217,58 @@ private fun Wordmark(accent: Color, ink: Color) {
     // The brand reads the same in every language, so this Row stays LTR.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            BrandGlyph(Modifier.size(21.dp))
+            Spacer(Modifier.width(7.dp))
             Text(
-                "Aras",
+                "Amin",
                 fontSize = 19.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.4).sp,
                 color = ink
             )
             Text(
-                "Client",
+                "VPN",
                 fontSize = 19.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.4).sp,
                 color = accent
             )
         }
+    }
+}
+
+/**
+ * The AminVPN mark: a shield carrying a bolt, filled with the aurora gradient
+ * (violet into magenta) that the rest of the identity is built from. Drawn in
+ * code so it stays crisp at any density and tints itself from one place.
+ */
+@Composable
+private fun BrandGlyph(modifier: Modifier = Modifier) {
+    val auroraTop = Color(0xFF7C4DE8)
+    val auroraBottom = Color(0xFFC05CE8)
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val shield = Path().apply {
+            moveTo(w * 0.500f, h * 0.040f)
+            lineTo(w * 0.125f, h * 0.208f)
+            lineTo(w * 0.125f, h * 0.458f)
+            cubicTo(w * 0.125f, h * 0.690f, w * 0.285f, h * 0.906f, w * 0.500f, h * 0.960f)
+            cubicTo(w * 0.715f, h * 0.906f, w * 0.875f, h * 0.690f, w * 0.875f, h * 0.458f)
+            lineTo(w * 0.875f, h * 0.208f)
+            close()
+        }
+        drawPath(shield, Brush.linearGradient(listOf(auroraTop, auroraBottom)))
+        val bolt = Path().apply {
+            moveTo(w * 0.560f, h * 0.150f)
+            lineTo(w * 0.300f, h * 0.570f)
+            lineTo(w * 0.455f, h * 0.570f)
+            lineTo(w * 0.410f, h * 0.855f)
+            lineTo(w * 0.705f, h * 0.415f)
+            lineTo(w * 0.535f, h * 0.415f)
+            close()
+        }
+        drawPath(bolt, Color.White)
     }
 }
 

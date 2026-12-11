@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">AminVPN</string>
     <string name="app_widget_name">Connect / Disconnect</string>
-    <string name="app_tile_name">Aras: Connect / Disconnect</string>
+    <string name="app_tile_name">AminVPN: Connect / Disconnect</string>
     <string name="app_tile_first_use">Add a profile in the app before using this feature.</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
@@ -20,9 +20,9 @@
     <string name="toast_permission_denied">Permission denied</string>
     <string name="toast_permission_denied_notification">Notification permission denied</string>
     <string name="notification_action_more">Tap for more</string>
-    <string name="app_quick_connect_tile_name" tools:ignore="MissingTranslation">Aras: Update &amp; Connect</string>
+    <string name="app_quick_connect_tile_name" tools:ignore="MissingTranslation">AminVPN: Update &amp; Connect</string>
     <string name="quick_settings_tiles_title" tools:ignore="MissingTranslation">Add the two AminVPN tiles</string>
-    <string name="quick_settings_tiles_message" tools:ignore="MissingTranslation">Open Quick Settings, tap Edit, then add both AminVPN tiles: “Aras: Connect / Disconnect” and “Update &amp; Connect”. Android does not add third-party tiles automatically.</string>
+    <string name="quick_settings_tiles_message" tools:ignore="MissingTranslation">Open Quick Settings, tap Edit, then add both AminVPN tiles: “AminVPN: Connect / Disconnect” and “Update &amp; Connect”. Android does not add third-party tiles automatically.</string>
     <string name="action_got_it" tools:ignore="MissingTranslation">Got it</string>
     <string name="quick_connect_tile_running" tools:ignore="MissingTranslation">Updating subscription…</string>
     <string name="quick_connect_progress_stopping" tools:ignore="MissingTranslation">Stopping current connection…</string>

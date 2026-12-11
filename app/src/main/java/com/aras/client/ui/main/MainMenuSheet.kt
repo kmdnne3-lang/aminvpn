@@ -184,7 +184,7 @@ fun MainMenuSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
-                    painter = painterResource(R.drawable.ic_aras_logo),
+                    painter = painterResource(R.drawable.ic_amin_logo),
                     contentDescription = null,
                     modifier = Modifier.size(44.dp)
                 )

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AminVPN adaptive-icon background: the aurora gradient, deep violet
+     bleeding into magenta across the diagonal. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:type="linear"
+        android:angle="315"
+        android:startColor="#2E1065"
+        android:centerColor="#7C3AED"
+        android:endColor="#D63FD0" />
+</shape>

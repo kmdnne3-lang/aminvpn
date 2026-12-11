@@ -4,6 +4,16 @@ Notable user-facing changes in each release. The full commit history is
 on GitHub; CI turns the matching section here into the release notes
 when a version is tagged.
 
+## 1.0.4
+
+### Changed
+- A full visual rebrand — "Aurora": every screen now runs on deep ink surfaces with a violet-to-magenta aurora wash behind them (a violet glow pooling at the top of the main screen, a magenta one at the bottom), replacing the sky-blue glass look. Light mode moves to a porcelain-lavender palette
+- New AminVPN identity: the top bar reads "Amin VPN" with a shield-and-bolt mark drawn in the aurora gradient, the connect button is a rounded slab with a gradient state stroke and a breathing glow (green when connected, amber while connecting), and every chip, rail, card and glow is retinted to the new palette
+- New launcher icon, TV banner and side-menu logo in the same shield-and-bolt design: an adaptive icon on a real gradient background (with a monochrome layer for Android 13 themed icons) plus regenerated legacy bitmaps for every density
+
+### Fixed
+- The Quick Settings tiles are labelled "AminVPN: Connect / Disconnect" and "AminVPN: Update & Connect" instead of the old name
+
 ## 1.0.3
 
 ### Fixed

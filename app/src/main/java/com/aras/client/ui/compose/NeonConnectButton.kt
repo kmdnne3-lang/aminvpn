@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,11 +31,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.aras.client.R
 /**
- * The connect button.
+ * The connect button — the AminVPN take.
  *
- * Everything that glows is drawn *inside* the circle: the rotating sweep is inset to
- * the rim and clipped by the shape. Nothing spills past the edge, so the button keeps a
- * clean outline against whatever sits behind it.
+ * A rounded-square slab instead of a circle: the state color runs around the
+ * edge as a gradient stroke (violet-lit while it works, green when the tunnel
+ * is up) and a soft radial glow breathes inside the slab. Nothing spills past
+ * the edge, so the button keeps a clean silhouette against whatever sits
+ * behind it.
  *
  * Three states: idle, connecting (amber, sweep runs faster) and connected (green).
  * The sweep runs only while something is happening — an idle button that animates
@@ -53,12 +56,12 @@ fun NeonConnectButton(
     val pending = palette.amber
     val active = isRunning || isConnecting
     val activeColor = if (isRunning) lit else pending
+    val slabShape = RoundedCornerShape(if (isTv) 24.dp else 20.dp)
     val idleFill = MaterialTheme.colorScheme.surfaceVariant
-    val idleEdge = MaterialTheme.colorScheme.outlineVariant
     val activeFill = when {
         isRunning -> Color(0xFF0C2117)
-        palette.isDark -> Color(0xFF2A2210)
-        else -> Color(0xFFFFF4DC)
+        palette.isDark -> Color(0xFF241B36)
+        else -> Color(0xFFF6EFFF)
     }
 
     // The entry spring: a small overshoot on the way to an active state.
@@ -91,16 +94,26 @@ fun NeonConnectButton(
         modifier = modifier
             .size(if (isTv) 66.dp else 58.dp)
             .scale(popScale)
-            .clip(CircleShape)
+            .clip(slabShape)
             .background(if (active) activeFill else idleFill)
             .border(
                 width = if (active) 2.dp else 1.5.dp,
-                color = if (active) activeColor else idleEdge,
-                shape = CircleShape,
+                brush = if (active) {
+                    Brush.linearGradient(
+                        listOf(
+                            activeColor,
+                            activeColor.copy(alpha = if (palette.isDark) 0.30f else 0.40f),
+                            activeColor,
+                        )
+                    )
+                } else {
+                    Brush.linearGradient(listOf(MaterialTheme.colorScheme.outlineVariant))
+                },
+                shape = slabShape,
             )
             // Inside the background, not on the caller's modifier: an outer ring
             // would be covered by the opaque fill and never visible.
-            .tvFocusRing(CircleShape, width = 3.dp, focusScale = 1.05f)
+            .tvFocusRing(slabShape, width = 3.dp, focusScale = 1.05f)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -109,8 +122,22 @@ fun NeonConnectButton(
         contentAlignment = Alignment.Center,
     ) {
         if (active) {
-            // The sweep, clipped to the circle by the parent's shape. One bright arc
-            // trailing around, not a gradient across the whole circle: a symmetric
+            // A soft radial glow breathes inside the slab, anchored to the state
+            // color, under the sweep.
+            Canvas(Modifier.fillMaxSize()) {
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            activeColor.copy(alpha = if (palette.isDark) 0.22f else 0.16f),
+                            Color.Transparent,
+                        ),
+                        center = center,
+                        radius = size.minDimension * 0.85f,
+                    )
+                )
+            }
+            // The sweep, clipped to the slab by the parent's shape. One bright arc
+            // trailing around, not a gradient across the whole face: a symmetric
             // sweepGradient would read as two lobes spinning, which is busier than
             // what was chosen.
             Canvas(
