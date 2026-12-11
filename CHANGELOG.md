@@ -4,6 +4,14 @@ Notable user-facing changes in each release. The full commit history is
 on GitHub; CI turns the matching section here into the release notes
 when a version is tagged.
 
+## 1.0.6
+
+### Fixed
+- Newly created Aether profiles connect now. The aether 2.4 core only serves its listener after it has registered a WARP account, scanned for a gateway (its own scan budgets run from 30 s up to 250 s for the thorough mode) and proven the tunnel end to end — while the app used to give the listener 30 seconds and then kill the core. A fresh profile could never make that window (a fresh start measured 40 s even on an unfiltered data-center network, and minutes on a filtered one), so every config created from scratch failed to connect, while profiles that had connected before reconnected in seconds from their saved gateway. The session now waits up to 5 minutes, and still ends the wait the moment the listener answers or the core gives up on its own
+- Key renewal and the export registrations wait up to 5 minutes as well, so a slow WARP registration on a filtered network no longer cuts them off at two
+- The SNI test waits as long as the tunnel's end-to-end validation can take (60 s over IPv4, 30 s over IPv6) instead of 25/15 s, so a gateway that merely answers slowly is not reported broken
+- When an Aether session does fail, the message now says what actually happened — a core that ended on its own, one that was still finding its way through after 5 minutes (with a hint to try another scan mode or protocol), or a missing core — instead of the same "did not start" for all of them
+
 ## 1.0.5
 
 ### Fixed

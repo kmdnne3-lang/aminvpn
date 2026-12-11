@@ -103,9 +103,11 @@ internal class SniRun {
  */
 object AetherSniTester {
 
-    /** A MASQUE tunnel normally comes up in a few seconds; a blocked handshake ends sooner. */
-    private const val READY_TIMEOUT_MS = 25_000L
-    private const val READY_TIMEOUT_V6_MS = 15_000L
+    // The test core dials the profile's own gateway, so there is no scan to wait out —
+    // but the tunnel still has to prove itself end to end before the core serves, and
+    // on a filtered network that validation retries until well past half a minute.
+    private const val READY_TIMEOUT_MS = 60_000L
+    private const val READY_TIMEOUT_V6_MS = 30_000L
     private const val PROBE_TIMEOUT_MS = 8_000
     private const val MAX_LOG_LINES = 10
 

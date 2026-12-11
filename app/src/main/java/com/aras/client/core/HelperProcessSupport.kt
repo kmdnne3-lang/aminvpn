@@ -192,7 +192,13 @@ object HelperProcessSupport {
         }
         if (!started) {
             AetherCoreManager.stop()
-            return "The aether core did not start; see the log for its own error"
+            // The outcome names what actually happened — a core that ended on its own,
+            // one still scanning past the wait, a missing binary — instead of the old
+            // blanket "did not start", which read the same for a dead core and one
+            // that was seconds from serving.
+            return AetherCoreManager.lastStartOutcome
+                ?.let { "The aether session failed: $it" }
+                ?: "The aether core did not start; see the log for its own error"
         }
         return null
     }

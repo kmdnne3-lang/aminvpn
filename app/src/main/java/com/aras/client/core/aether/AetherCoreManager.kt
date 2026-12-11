@@ -90,7 +90,25 @@ object AetherCoreManager {
     private const val PROBE_TIMEOUT_MS = 1000
     private const val READY_POLL_MS = 500L
     private const val DEFAULT_LOG_LEVEL = "info"
-    private const val MAX_READY_WAIT_MS = 30_000L
+
+    /**
+     * How long a session start may wait for the core's SOCKS listener.
+     *
+     * The core serves its listener only after it has proven the tunnel: on a fresh
+     * profile it first registers a WARP account (the API can take tens of seconds
+     * from a filtered network), then scans for a gateway — aethernoize 2.4's scan
+     * budgets are 30 s (turbo), 60 s (verified), 80 s (balanced), 180 s (ironclad)
+     * and 250 s (thorough) — and then validates the tunnel end to end before it
+     * binds SOCKS5. Measured on an unfiltered data-center network, a fresh MASQUE
+     * start came up in 40 s; on a phone in a filtered network a fresh start takes
+     * minutes. A shorter ceiling kills a core that is seconds from serving, which
+     * is why every newly created profile used to fail while one with a saved
+     * last-connection gateway reconnected in moments.
+     *
+     * The wait still ends early the moment the listener answers or the core ends:
+     * the ceiling bounds only a core that stays alive without ever serving.
+     */
+    private const val MAX_READY_WAIT_MS = 300_000L
 
     /**
      * Names the app process that spawned a core process. Rust ignores SIGPIPE and the core
@@ -177,8 +195,15 @@ object AetherCoreManager {
     /** The work directory, shared with [AetherIdentityManager]. */
     const val WORK_DIR = "aether"
 
-    /** How long a scan or a key renewal may take before it is given up on. */
-    const val ONE_SHOT_TIMEOUT_MS = 2 * 60_000L
+    /**
+     * How long a scan or a key renewal may take before it is given up on.
+     *
+     * A renewal waits only for the core's "identity ready" word, which follows the
+     * WARP registration alone — but that registration goes through the same API that
+     * a filtered network can hold for minutes, and the one-shot jobs carry a full
+     * scan budget (thorough's is 250 s) beside it. Two minutes used to cut both off.
+     */
+    const val ONE_SHOT_TIMEOUT_MS = 5 * 60_000L
 
     /** A free loopback port for a one-shot core, away from the session's own. */
     fun scanPort(profile: ProfileItem): Int {
@@ -950,9 +975,11 @@ object AetherCoreManager {
     ): Boolean {
         stop()
         reapStale()
+        lastStartOutcome = null
         val exe = binary(context)
         if (!exe.canExecute()) {
             LogUtil.e(AppConfig.TAG, "AetherCore: ${exe.name} is not present or not executable")
+            lastStartOutcome = "the aether core is missing from this build"
             return false
         }
         stoppedForEchKey = false
@@ -966,6 +993,7 @@ object AetherCoreManager {
                 .start()
         } catch (e: IOException) {
             LogUtil.e(AppConfig.TAG, "AetherCore: failed to launch the core", e)
+            lastStartOutcome = "the aether core could not be launched"
             return false
         }
         val next = Session(core.port, core.arguments, started)
@@ -985,6 +1013,17 @@ object AetherCoreManager {
         }
         return ready
     }
+
+    /**
+     * Why the last [start] failed, in words a user can read, or null when it did not
+     * fail — or has not been run since. A fresh profile's core spends its first
+     * minutes registering and scanning before it serves anything, so "did not start"
+     * alone tells the user nothing about whether the core was still working or had
+     * already given up; the log carries the core's own words either way.
+     */
+    @Volatile
+    var lastStartOutcome: String? = null
+        private set
 
     /**
      * Reads, over the drain thread, the core's words that the listener the app dials is ready:
@@ -1112,7 +1151,12 @@ object AetherCoreManager {
             } catch (_: IllegalStateException) {
                 false
             }
-            if (!alive) return false
+            if (!alive) {
+                // The core ended on its own: its own words say why, and the exit
+                // callback has already carried them to the caller.
+                lastStartOutcome = "the aether core ended before its listener came up; its own words are in the log"
+                return false
+            }
             try {
                 Thread.sleep(READY_POLL_MS)
             } catch (e: InterruptedException) {
@@ -1120,6 +1164,10 @@ object AetherCoreManager {
                 return false
             }
         }
+        // The ceiling ran out with the core still alive and still working — a scan
+        // that outlasted even the generous wait, on a network where nearly every
+        // candidate has to be tried.
+        lastStartOutcome = "the aether core was still finding its way through after 5 minutes; the network is blocking it — try another scan mode or protocol"
         return false
     }
 
