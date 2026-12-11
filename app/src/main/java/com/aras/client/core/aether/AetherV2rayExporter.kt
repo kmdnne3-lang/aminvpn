@@ -26,8 +26,8 @@ import java.util.Base64
  */
 object AetherV2rayExporter {
 
-    /** A WireGuard client dials WARP's own gateway when nothing better is known. */
-    private const val DEFAULT_ENDPOINT = "162.159.192.1:2408"
+    /** The address a WireGuard client dials when nothing better is known — an address, not a hostname an export could dead-lock on. */
+    internal const val DEFAULT_ENDPOINT = "162.159.192.1:2408"
 
     /** Small packets survive mobile networks best; 1280 is WARP's own choice. */
     const val EXPORT_MTU = "1280"

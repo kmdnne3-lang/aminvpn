@@ -228,16 +228,18 @@ class AetherV2rayExporterTest {
     }
 
     @Test
-    fun `an ip endpoint dials as it is and a hostname resolves before it is exported`() {
+    fun `an ip endpoint dials as it is and no hostname can sneak into an export`() {
         val ip = com.aras.client.dto.AetherEndpoint.parse("188.114.99.151:2408")!!
         assertEquals("188.114.99.151:2408", AetherV2rayExporter.dialHostOf(ip))
 
-        // localhost resolves offline; a hostname never reaches the export un-resolved
-        // unless the device itself has no DNS left.
-        val host = com.aras.client.dto.AetherEndpoint.parse("localhost:2408")!!
-        val dialled = AetherV2rayExporter.dialHostOf(host)
-        assertTrue(dialled.endsWith(":2408"))
-        assertTrue(!dialled.startsWith("localhost"))
+        // An AetherEndpoint holds addresses only: a gateway hostname never reaches
+        // an export, where Xray would resolve it through its DNS app and dead-lock
+        // against DNS routed through the tunnel itself.
+        assertNull(com.aras.client.dto.AetherEndpoint.parse("engage.cloudflareclient.com:2408"))
+        assertEquals(
+            "162.159.192.1:2408",
+            com.aras.client.dto.AetherEndpoint.parse(AetherV2rayExporter.DEFAULT_ENDPOINT)!!.toString(),
+        )
     }
 
     @Test
