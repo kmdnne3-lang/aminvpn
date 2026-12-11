@@ -784,7 +784,7 @@
     <string name="share_method_arasc">اشتراک‌گذاری به‌صورت فایل .arasc</string>
     <string name="share_method_v2ray">خروجی برای v2ray (کانفیگ Xray)</string>
     <string name="share_method_wireguard">خروجی وایرگارد (فایل .conf)</string>
-    <string name="aether_share_v2ray_copied">کانفیگ v2ray کپی شد و آماده ارسال است — در v2rayN یا v2rayNG واردش کنید</string>
+    <string name="aether_share_v2ray_copied">لینک وایرگارد کپی شد — در v2rayNG با «افزودن از کلیپ‌بورد» وارد کنید؛ فایل کانفیگ کامل Xray هم آماده ارسال است</string>
     <string name="aether_share_wireguard_copied">کانفیگ وایرگارد کپی شد و آماده ارسال است — در برنامه رسمی WireGuard واردش کنید</string>
     <string name="aether_share_no_key">هنوز کلید WARP برای خروجی گرفتن نیست. یک بار با این کانفیگ وصل شوید و دوباره امتحان کنید.</string>
     <string name="aether_share_registering">در حال ثبت کلید WARP… تا دو دقیقه طول می‌کشد</string>

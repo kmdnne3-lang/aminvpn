@@ -4,6 +4,15 @@ Notable user-facing changes in each release. The full commit history is
 on GitHub; CI turns the matching section here into the release notes
 when a version is tagged.
 
+## 1.0.3
+
+### Fixed
+- The v2ray export connects now: the exported config dials the WARP gateway by its address, not its hostname — Xray resolves a hostname endpoint through its DNS app, and when that DNS is routed through the tunnel itself the two dead-lock and the config connects to nothing. The gateway is resolved at export time (and the last-known-gateway fallback is an address too), so the buyer's client has no DNS to deadlock on
+- The Xray config no longer needs a geoip.dat for its private-range rule: the private CIDRs are written out
+
+### Changed
+- "Share for v2ray" puts the `wireguard://` link on the clipboard — v2rayNG and v2rayN take it with "add from clipboard" as a normal server — and shares the full Xray JSON config as a file; both come from the same WARP registration with the same IP settings
+
 ## 1.0.2
 
 ### New

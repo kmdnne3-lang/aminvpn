@@ -301,8 +301,9 @@ class MainActivity : HelperBaseComponentActivity() {
         AngConfigManager.share2Clipboard(this, guid) == 0
 
     /**
-     * Exports the WARP registration an Aether profile holds, in the shape [build]
-     * writes it, as [fileName] via the share sheet and onto the clipboard.
+     * Exports the WARP registration an Aether profile holds, in the shapes [build]
+     * writes: [fileName] carries the share-sheet file text and [clipboardOf] the
+     * text that lands on the clipboard.
      *
      * Aether tunnels themselves are the core's own and no other client speaks them, but
      * the registration under the tunnel is Cloudflare's: a plain WireGuard client
@@ -315,7 +316,7 @@ class MainActivity : HelperBaseComponentActivity() {
         fileName: (remarks: String) -> String,
         titleRes: Int,
         copiedRes: Int,
-        build: (context: Context, profile: ProfileItem, onRegistering: () -> Unit) -> String?,
+        build: (context: Context, profile: ProfileItem, onRegistering: () -> Unit) -> Pair<String, String>?,
     ) {
         lifecycleScope.launch(Dispatchers.IO) {
             val profile = MmkvManager.decodeServerConfig(guid)
@@ -323,7 +324,7 @@ class MainActivity : HelperBaseComponentActivity() {
                 withContext(Dispatchers.Main) { toastError(R.string.toast_failure) }
                 return@launch
             }
-            val text = try {
+            val export = try {
                 build(
                     this@MainActivity, profile,
                     {
@@ -336,29 +337,38 @@ class MainActivity : HelperBaseComponentActivity() {
                 null
             }
             withContext(Dispatchers.Main) {
-                if (text.isNullOrEmpty()) {
+                if (export == null) {
                     toastError(R.string.aether_share_no_key)
                 } else {
-                    Utils.setClipboard(this@MainActivity, text)
+                    val (clipboardText, fileText) = export
+                    Utils.setClipboard(this@MainActivity, clipboardText)
                     toastSuccess(copiedRes)
-                    shareTextFile(text, fileName(profile.remarks), titleRes)
+                    shareTextFile(fileText, fileName(profile.remarks), titleRes)
                 }
             }
         }
     }
 
-    /** The full Xray JSON config: the same IP settings the Aether tunnel runs with. */
+    /**
+     * The v2ray export: the clipboard carries the `wireguard://` link, which
+     * v2rayNG and v2rayN take with "add from clipboard" as a normal server, and
+     * the share sheet carries the full Xray JSON config for import from file —
+     * both built from the same WARP registration, with the same IP settings the
+     * Aether tunnel runs with and the gateway resolved to an address so the
+     * buyer's client has no DNS to deadlock on.
+     */
     private fun shareV2rayWireguard(guid: String) = exportAetherWarp(
         guid,
         fileName = { remarks -> "AminVPN_v2ray_${safeExportName(remarks)}.json" },
         titleRes = R.string.share_method_v2ray,
         copiedRes = R.string.aether_share_v2ray_copied,
     ) { context, profile, onRegistering ->
-        AetherV2rayExporter.buildXrayConfigOrRegister(
-            context, profile,
-            onOutput = { line -> LogUtil.d(AppConfig.TAG, "aether-key: $line") },
-            onRegistering = onRegistering,
-        )
+        val onOutput = { line: String -> LogUtil.d(AppConfig.TAG, "aether-key: $line") }
+        val link = AetherV2rayExporter.buildWireguardUriOrRegister(
+            context, profile, onOutput, onRegistering,
+        ) ?: return@exportAetherWarp null
+        val json = AetherV2rayExporter.buildXrayConfig(context, profile) ?: link
+        link to json
     }
 
     /** The official WireGuard conf file the WireGuard app imports. */

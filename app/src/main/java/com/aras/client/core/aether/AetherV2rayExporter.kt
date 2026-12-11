@@ -27,7 +27,7 @@ import java.util.Base64
 object AetherV2rayExporter {
 
     /** A WireGuard client dials WARP's own gateway when nothing better is known. */
-    private const val DEFAULT_ENDPOINT = "engage.cloudflareclient.com:2408"
+    private const val DEFAULT_ENDPOINT = "162.159.192.1:2408"
 
     /** Small packets survive mobile networks best; 1280 is WARP's own choice. */
     const val EXPORT_MTU = "1280"
@@ -118,7 +118,25 @@ object AetherV2rayExporter {
         val queryText = query.entries
             .joinToString("&") { "${it.key}=${Utils.encodeURIComponent(it.value)}" }
         return "${AppConfig.WIREGUARD}${Utils.encodeURIComponent(credentials.privateKey)}" +
-            "@${endpoint}?$queryText#${Utils.encodeURIComponent(remarks)}"
+            "@${dialHostOf(endpoint)}?$queryText#${Utils.encodeURIComponent(remarks)}"
+    }
+
+    /**
+     * The host:port an exported config dials. An IP literal dials as it is; a
+     * hostname is resolved right now, on the export's own thread, so the buyer's
+     * client never has to resolve the tunnel's own gateway — Xray resolves the
+     * endpoint through its DNS app, and when that DNS is routed through the tunnel
+     * itself the two dead-lock and the config connects to nothing.
+     */
+    internal fun dialHostOf(endpoint: AetherEndpoint): String {
+        val host = endpoint.host
+        val isIpLiteral = host.contains(':') ||
+            (host.split('.').size == 4 && host.all { it.isDigit() || it == '.' })
+        if (isIpLiteral) return endpoint.toString()
+        val resolved = runCatching {
+            java.net.InetAddress.getByName(host).hostAddress
+        }.getOrNull() ?: return endpoint.toString()
+        return "$resolved:${endpoint.port}"
     }
 
     /**
@@ -134,8 +152,9 @@ object AetherV2rayExporter {
             .filter { it.isNotBlank() }
             .joinToString(", ") { "\"$it\"" }
         val reserved = credentials.reserved.joinToString(",")
-        // The peer endpoint is the same host:port the WireGuard link dials.
-        val endpointText = endpoint.toString()
+        // The peer endpoint is the same host:port the WireGuard link dials,
+        // resolved to an address so the core never has to look it up.
+        val endpointText = dialHostOf(endpoint)
         return """{
   "log": {"loglevel": "warning"},
   "dns": {"servers": ["1.1.1.1", "1.0.0.1"]},
@@ -159,7 +178,7 @@ object AetherV2rayExporter {
   ],
   "routing": {
     "domainStrategy": "AsIs",
-    "rules": [{"type": "field", "outboundTag": "block", "ip": ["geoip:private"]}]
+    "rules": [{"type": "field", "outboundTag": "block", "ip": ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16", "100.64.0.0/10", "fe80::/10", "fc00::/7"]}]
   }
 }"""
     }
@@ -182,7 +201,7 @@ object AetherV2rayExporter {
             "[Peer]\n" +
             "PublicKey = ${credentials.peerPublicKey}\n" +
             "AllowedIPs = 0.0.0.0/0, ::/0\n" +
-            "Endpoint = $endpoint\n" +
+            "Endpoint = ${dialHostOf(endpoint)}\n" +
             "PersistentKeepalive = 25\n"
     }
 

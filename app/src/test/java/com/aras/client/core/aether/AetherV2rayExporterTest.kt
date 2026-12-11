@@ -192,7 +192,7 @@ class AetherV2rayExporterTest {
                 "  ],\n" +
                 "  \"routing\": {\n" +
                 "    \"domainStrategy\": \"AsIs\",\n" +
-                "    \"rules\": [{\"type\": \"field\", \"outboundTag\": \"block\", \"ip\": [\"geoip:private\"]}]\n" +
+                "    \"rules\": [{\"type\": \"field\", \"outboundTag\": \"block\", \"ip\": [\"10.0.0.0/8\", \"172.16.0.0/12\", \"192.168.0.0/16\", \"169.254.0.0/16\", \"100.64.0.0/10\", \"fe80::/10\", \"fc00::/7\"]}]\n" +
                 "  }\n" +
                 "}",
             json,
@@ -225,5 +225,29 @@ class AetherV2rayExporterTest {
                 "PersistentKeepalive = 25\n",
             conf,
         )
+    }
+
+    @Test
+    fun `an ip endpoint dials as it is and a hostname resolves before it is exported`() {
+        val ip = com.aras.client.dto.AetherEndpoint.parse("188.114.99.151:2408")!!
+        assertEquals("188.114.99.151:2408", AetherV2rayExporter.dialHostOf(ip))
+
+        // localhost resolves offline; a hostname never reaches the export un-resolved
+        // unless the device itself has no DNS left.
+        val host = com.aras.client.dto.AetherEndpoint.parse("localhost:2408")!!
+        val dialled = AetherV2rayExporter.dialHostOf(host)
+        assertTrue(dialled.endsWith(":2408"))
+        assertTrue(!dialled.startsWith("localhost"))
+    }
+
+    @Test
+    fun `the export never asks the buyer's client for a geo file`() {
+        val creds = AetherV2rayExporter.Credentials(
+            privateKey, peerKey, listOf(0, 0, 0), "172.16.0.2/32", "", "188.114.99.151:2408",
+        )
+        val endpoint = AetherV2rayExporter.endpointOf(
+            creds, ProfileItem.create(com.aras.client.enums.EConfigType.AETHER)
+        )
+        assertTrue(!AetherV2rayExporter.xrayConfigOf(creds, endpoint).contains("geoip"))
     }
 }
