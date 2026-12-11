@@ -382,7 +382,7 @@ class MainActivity : HelperBaseComponentActivity() {
             context, profile,
             onOutput = { line -> LogUtil.d(AppConfig.TAG, "aether-key: $line") },
             onRegistering = onRegistering,
-        )
+        )?.let { it to it }
     }
 
     /** A remarks string made safe for a file name. */
